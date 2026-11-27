@@ -10,7 +10,7 @@ Covers [invites.md](invites.md), [organization-settings.md](organization-setting
 
 1. **Send the invite.** Sign in as `owner@example.com`. On `/organizations/dunder-mifflin/settings/members/`, click "Invite by Email" and invite the address. Wait for "Invitation sent." and the address under "Pending Invitations".
 2. **Find the email.** In Mailpit, open the newest message, "Invite from Michael Scott". If it hasn't arrived, check `worker` is running (`just doctor`) and read `docker compose logs worker`.
-3. **Open the link.** Sign out (`$APP/accounts/logout/`), then open the email's "Join Dunder Mifflin Paper Company, Inc." link. Expect "You're Invited!".
+3. **Open the link.** Sign out (`$APP/accounts/logout/`, and wait for `/accounts/login/`), then open the email's "Join Dunder Mifflin Paper Company, Inc." link. Expect "You're Invited!".
 4. **Sign up.** Click "Create an Account to Join" and sign up with the invited address. Signup keeps `?next=`, so it comes back to the invite.
 5. **Accept.** Click "Accept Invitation" and wait for "You've Joined Dunder Mifflin Paper Company, Inc.!".
 6. **Check the result.** Sign back in as the owner. The new member is on the Members tab, and the invite is gone from "Pending Invitations".

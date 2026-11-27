@@ -90,3 +90,7 @@ Check whether the same mistake appears elsewhere (the same helper, the same patt
 Run `just verify`. When the change touches the SPA or a flow an e2e test covers, also run `just test_e2e`.
 
 One bug per pull request. Its description gives the verdict and the evidence from step 3, the cause with its `file:line`, and names the test that failed before the fix and passes after it.
+
+## Changing this skill
+
+This section is for whoever edits `fix-bug`, `run-app` or the feature map, not for working a bug report. After such a change, rerun the hand-run eval described in `.agents/skills/fix-bug/evals/README.md`, which checks that a fresh agent can still follow them.
