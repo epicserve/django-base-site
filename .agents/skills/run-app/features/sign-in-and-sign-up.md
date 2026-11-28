@@ -11,7 +11,7 @@ Signing in with a password or a passkey, entering a two-factor code when the acc
 | `/accounts/2fa/` | `two-factor` | |
 | `/accounts/logout/` | `logout` | |
 
-Open `/accounts/logout/` before switching users.
+Open `/accounts/logout/` before switching users, and wait for it to load `/accounts/login/`: opening another page first cancels the sign-out.
 
 ## Login and Data
 

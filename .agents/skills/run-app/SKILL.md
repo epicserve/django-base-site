@@ -77,7 +77,7 @@ Use the browser tool you have (the Playwright MCP, or a Playwright script):
 3. Click the button named exactly `Sign In`. The heading says "Sign In" too, so match the button by role and exact name.
 4. Wait for the URL to leave `/accounts/login/`.
 
-To switch users, open `/accounts/logout/` first: a signed-in user who opens the login page is sent home.
+To switch users, open `/accounts/logout/` first and wait for the URL to reach `/accounts/login/`: a signed-in user who opens the login page is sent home. The page signs out in the browser, so opening the login page before it lands there cancels the sign-out.
 
 Accepting a seeded invite (or making other changes) sticks, because `just seed` never removes memberships. To put `user@example.com` back in the no-org state, sign in as the owner, remove them from Dunder Mifflin in the Members tab, and run `just seed` again to recreate the invite.
 
