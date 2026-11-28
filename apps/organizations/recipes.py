@@ -80,13 +80,22 @@ def make_invite(
     """
     Invite `email` (or `invitee`, an existing user) to `org`. `expired=True` backdates it past its expiry.
 
-    With `update=True`, an existing invite to that email gets these values, and a pending one starts its 7 days again.
+    With `update=True`, the oldest existing invite to that email gets these values (any others are left alone), and a
+    pending one starts its 7 days again.
     """
     if email is None and invitee is None:
         email = f"invitee{next(_numbers)}@example.com"
     fields = {"sender": sender, "invitee": invitee, "role": role}
     if update:
-        invite, _ = OrganizationInvite.objects.update_or_create(organization=org, invitee_email=email, defaults=fields)
+        # More than one invite to an address is normal (the page lets you send another, and a second sender can too).
+        # Take the oldest, the one `seed` made first, and leave the rest as they are.
+        invite = OrganizationInvite.objects.filter(organization=org, invitee_email=email).order_by("pk").first()
+        if invite is None:
+            invite = OrganizationInvite(organization=org, invitee_email=email, **fields)
+        else:
+            for name, value in fields.items():
+                setattr(invite, name, value)
+        invite.save()
     else:
         invite = OrganizationInvite(organization=org, invitee_email=email, **fields)
         invite.save()

@@ -54,10 +54,6 @@ While signup is closed (`ACCOUNT_SIGNUP_OPEN` off, the default), an address that
 
 The form has no role field, so an invite sent from the page always makes a member. Sending is throttled to 30 invites an hour and 100 a day per user.
 
-## Pitfalls
-
-- **Never invite a seeded invitee's address from the page.** A second invite to `user@example.com` makes `just seed` fail with `MultipleObjectsReturned`. Cancel the extra invite to fix it. Tracked in [django-base-site#1424](https://github.com/epicserve/django-base-site/issues/1424), item 3.
-
 ## Cleanup
 
 - **Accepted as `user@example.com`:** sign in as the owner, remove Ryan Howard on the Members tab, then run `just seed` to recreate the invite. Seeding skips an invite whose invitee has joined.

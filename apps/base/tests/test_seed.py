@@ -21,6 +21,7 @@ from apps.base.management.commands.seed import DUNDER_MIFFLIN_CAST, FILLERS, LOG
 from apps.base.tests import BaseTest
 from apps.base.tests.sign_in import api_sign_in
 from apps.organizations.models import Organization, OrganizationInvite, OrganizationMember
+from apps.organizations.recipes import make_invite
 from apps.organizations.roles import OrgRole
 from apps.teams.models import Team
 
@@ -219,6 +220,34 @@ class TestSeedDevRerun(SeedTest):
         before = _counts()
         _seed()
         assert _counts() == before
+
+    def test_reseeds_the_seeded_invite_and_keeps_extra_invites_to_the_same_address(self):
+        # Inviting a seeded invitee's address from the page leaves two invites to it; seed used to fail on them.
+        org = Organization.objects.get(slug="dunder-mifflin")
+        owner = User.objects.get(email="owner@example.com")
+        seeded = {invite.invitee_email: invite for invite in OrganizationInvite.objects.all()}
+        # The page's invite has no linked invitee, so it passes the model's same-sender duplicate check for the seeded
+        # invite to a seeded login; a second sender gets past it for an invitee with no login.
+        member = User.objects.get(email="member@example.com")
+        extras = {
+            "user@example.com": make_invite(org, owner, email="user@example.com", role=OrgRole.OWNER),
+            "todd.packer@dundermifflin.example": make_invite(
+                org, member, email="todd.packer@dundermifflin.example", role=OrgRole.OWNER
+            ),
+        }
+        before = _counts()
+
+        _seed()
+
+        with self.subTest("makes no new invite"):
+            assert _counts() == before
+        for email, extra in extras.items():
+            with self.subTest("keeps the extra invite untouched", email=email):
+                kept = OrganizationInvite.objects.get(pk=extra.pk)
+                assert (kept.key, kept.role, kept.created) == (extra.key, OrgRole.OWNER, extra.created)
+                assert not kept.is_expired
+            with self.subTest("reseeds the original invite", email=email):
+                assert OrganizationInvite.objects.get(pk=seeded[email].pk).is_expired == (email.startswith("todd"))
 
     def test_restores_seeded_fields_and_keeps_hand_made_changes(self):
         # Each change touches different rows, so one rerun checks them all.
