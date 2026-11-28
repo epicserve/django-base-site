@@ -1,6 +1,13 @@
 # CHANGELOG
 
 
+## 2026-11-28
+
+### Changed
+
+* Each app imports only the apps below it, and `just lint` checks it with import-linter (item 7 of #1424). AGENTS.md's App Layers section has the layers and the rules. `apps.base` is the top layer: it holds the app-context, version, impersonation-banner and test-notification endpoints and the `seed` command, and it may import every app. What the other apps share moved to two plain Python packages beside `apps/`: `common/` (model, queryset and view mixins, ninja pagination, `require_authenticated` and `require_superuser`, email sending and its Celery task, timezone labels), which imports no app, and `testing/` (`BaseTest`, the `sign_in` helpers and the mail-outage helpers). In a project made from the template, change `apps.base.mixins`, `apps.base.ninja_pagination`, `apps.base.permissions`, `apps.base.utils.email`, `apps.base.utils.timezones` and `apps.base.tasks` imports to `common.…`, and `apps.base.tests` imports to `testing`. `require_org_selected` and `require_org_perm` now come from `apps.organizations.permissions`, and `send_email(category=...)` is `apps.notifications.email.send_email`. Other apps reach billing only through `apps.billing.access`.
+* The email task is now `common.tasks.send_email_message` (it was `apps.base.tasks.send_email_message`). `config/celery.py` loads it by name, since `common` isn't a Django app. Restart the worker after upgrading, and let queued emails drain first: a message queued under the old name fails once the worker no longer registers it.
+
 ## 2026-11-21
 
 ### Added
