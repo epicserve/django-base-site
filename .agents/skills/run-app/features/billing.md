@@ -24,7 +24,7 @@ Then sign in as `owner@example.com` (Dunder Mifflin) to subscribe and use the Bi
 2. Click "View Plans". On "Simple, Transparent Pricing", each paid plan has "Subscribe".
 3. Click "Subscribe". The browser goes to Stripe Checkout on stripe.com. Stop there and report its URL.
 
-The pricing page's plan buttons depend on who's looking: "Owner-Only" (disabled) for a member, "Create an Organization" with none selected, "Current Plan" and "Already Subscribed" once subscribed, and "Get Started" or "Sign Up" signed out.
+The pricing page's plan buttons depend on who's looking: "Owner-Only" (disabled) for a member, "Create an Organization" with none selected, "Current Plan" and "Already Subscribed" once subscribed, and signed out, "Get Started" (the free plan) or "Sign Up" (a paid one) while signup is open. While signup is closed (`ACCOUNT_SIGNUP_OPEN` off, a new project's default, which reaches the SPA as `signupOpen` from `/api/app-context/`), every plan says "Sign In" and goes to `/accounts/login/?next=/pricing/`, since the sign-up page only says "Sign up is currently closed.".
 
 ## What Stays Manual
 
@@ -38,7 +38,7 @@ The pricing page's plan buttons depend on who's looking: "Owner-Only" (disabled)
 
 ## Source and Tests
 
-- `frontend/js/views/PricingView.vue`, `frontend/js/views/settings/BillingView.vue`. The API and webhook: `apps/billing/`.
+- `frontend/js/views/PricingView.vue`, `frontend/js/components/billing/PlanCard.vue` (the plan buttons), `frontend/js/views/settings/BillingView.vue`. The API and webhook: `apps/billing/`.
 - No e2e tests: billing is off in the e2e settings.
 - pytest: `apps/billing/tests/`, `apps/base/tests/test_app_context_api.py`, `apps/billing/tests/test_roles.py`
-- Vitest: `frontend/js/utils/routeGuard.test.ts`, `frontend/js/utils/orgSettings.test.ts`
+- Vitest: `frontend/js/components/billing/PlanCard.test.ts` (the signed-out button following `signupOpen`), `frontend/js/utils/routeGuard.test.ts`, `frontend/js/utils/orgSettings.test.ts`
