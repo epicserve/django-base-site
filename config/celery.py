@@ -16,6 +16,8 @@ app.config_from_object("django.conf:settings", namespace="CELERY")
 
 # Load task modules from all registered Django app configs.
 app.autodiscover_tasks()
+# `common` isn't a Django app, so autodiscovery skips it: load its tasks (common/tasks.py) by name.
+app.autodiscover_tasks(["common"])
 
 
 @app.task(bind=True)

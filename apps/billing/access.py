@@ -29,7 +29,7 @@ from django.core.exceptions import PermissionDenied
 from apps.billing.features import get_feature
 from apps.billing.plans import get_default_plan, get_plan
 
-# Re-exported for the app-context schema (apps/site/schemas.py), which shows `org_billing_summary()` to the SPA.
+# Re-exported for the app-context schema (apps/base/schemas.py), which shows `org_billing_summary()` to the SPA.
 from apps.billing.schemas import BillingSummaryOut as BillingSummaryOut
 from apps.organizations.permissions import require_org_selected
 

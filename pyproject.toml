@@ -134,6 +134,7 @@ ignore = ["D100", "D101", "D102", "D103", "D104", "D106", "D107", "D203", "D212"
 
 [tool.ruff.lint.per-file-ignores]
 "**/{tests}/*" = ["S101"]
+"testing/*" = ["S101"]
 "e2e/*" = ["S101"]
 # Generated migration files commonly exceed line length on big choice lists.
 "**/migrations/*" = ["E501"]
@@ -150,7 +151,16 @@ section-order = ["future", "standard-library", "django", "third-party", "first-p
 
 [tool.importlinter]
 # `just lint` runs these contracts (`lint-imports`). AGENTS.md's "App Layers" section says what each app may import.
-root_packages = ["apps"]
+# `testing` (BaseTest and the sign_in helpers) isn't a root package: it signs users in, so it imports accounts and
+# organizations, and every app's tests import it.
+root_packages = ["apps", "common"]
+
+[[tool.importlinter.contracts]]
+id = "common"
+name = "common imports no app"
+type = "forbidden"
+source_modules = ["common"]
+forbidden_modules = ["apps"]
 
 [[tool.importlinter.contracts]]
 id = "layers"
@@ -160,21 +170,14 @@ containers = ["apps"]
 # Top to bottom. Apps on one line split by `|` are independent: neither imports the other. A new feature app goes on
 # the line with teams (`teams | projects`); `exhaustive` fails on an app that isn't listed.
 layers = [
-    "site",
+    "base",
     "teams",
     "billing",
     "notifications",
     "organizations",
     "accounts",
-    "base",
 ]
 exhaustive = true
-ignore_imports = [
-    # BaseTest and the sign_in helpers sign in a user and select their organization, so base's tests may use users
-    # and organizations. Nothing higher.
-    "apps.base.tests.** -> apps.accounts.**",
-    "apps.base.tests.** -> apps.organizations.**",
-]
 
 [[tool.importlinter.contracts]]
 id = "billing"

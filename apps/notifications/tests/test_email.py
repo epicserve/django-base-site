@@ -3,11 +3,11 @@ from django.test import override_settings
 import pytest
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
-from apps.base.tests.mail import record_queued_emails
 from apps.notifications.email import send_email
 from apps.notifications.models import NotificationPreference
 from apps.notifications.recipes import COMMENTS_CATEGORY
+from testing import BaseTest
+from testing.mail import record_queued_emails
 
 
 @override_settings(NOTIFICATIONS_CATEGORIES=[COMMENTS_CATEGORY])

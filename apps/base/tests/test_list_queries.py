@@ -1,11 +1,11 @@
 """Every list endpoint takes the same number of queries however many rows it lists, so none runs a query per row."""
 
 from apps.accounts.recipes import make_superuser, make_user
-from apps.base.tests import BaseTest
 from apps.notifications.recipes import make_notification
 from apps.organizations.recipes import make_invite, make_member, make_org
 from apps.teams.recipes import make_team
 from config.api import api
+from testing import BaseTest
 
 # GET routes that return a list built from settings, not from database rows, so they can't run a query per row.
 NOT_FROM_THE_DATABASE = {

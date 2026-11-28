@@ -5,10 +5,10 @@ from django.contrib.auth.models import AnonymousUser
 from django.core import mail
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
 from apps.organizations.models import OrganizationInvite, OrganizationMember
 from apps.organizations.recipes import make_invite, make_member, make_org
 from apps.organizations.roles import ROLE_PERMISSIONS, OrgPerm, OrgRole, get_org_role, has_org_perm, role_permissions
+from testing import BaseTest
 
 
 def _grant_members(*perms):

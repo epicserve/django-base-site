@@ -3,8 +3,8 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
-from apps.base.mixins import TimeStampModelMixin
 from apps.notifications.managers import NotificationQuerySet
+from common.mixins import TimeStampModelMixin
 
 
 class Notification(TimeStampModelMixin):

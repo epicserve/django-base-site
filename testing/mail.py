@@ -1,4 +1,4 @@
-"""Helpers for testing email, which `apps.base.utils.email.queue_email` hands to a Celery task."""
+"""Helpers for testing email, which `common.email.queue_email` hands to a Celery task."""
 
 from smtplib import SMTPServerDisconnected
 
@@ -32,7 +32,7 @@ def record_queued_emails(monkeypatch) -> list[dict]:
     queued: list[dict] = []
 
     def apply_async(task, args: tuple = (), kwargs=None, **options):
-        assert task.name == "apps.base.tasks.send_email_message", f"Unexpected task {task.name}"
+        assert task.name == "common.tasks.send_email_message", f"Unexpected task {task.name}"
         queued.append(args[0])
 
     monkeypatch.setattr("celery.app.task.Task.apply_async", apply_async)

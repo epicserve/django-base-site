@@ -1,6 +1,6 @@
-from apps.base.utils import email
 from apps.notifications.categories import filter_recipients
 from apps.notifications.constants import NotificationChannel
+from common import email
 
 
 def send_email(
@@ -14,9 +14,9 @@ def send_email(
     """
     Send a notification email, leaving out the users who turned off email for `category`.
 
-    The same as `apps.base.utils.email.send_email`, which knows nothing about notification categories (apps.base
+    The same as `common.email.send_email`, which knows nothing about notification categories (apps.base
     imports no other app), plus the user's preference. `recipients` is a list of User instances: a list of email
-    strings has no preferences to read, so pass it to `apps.base.utils.email.send_email` instead. The in-app side is
+    strings has no preferences to read, so pass it to `common.email.send_email` instead. The in-app side is
     `notify()`, which reads the same preferences.
     """
     recipients = filter_recipients(recipients, category, NotificationChannel.EMAIL)

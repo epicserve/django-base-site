@@ -14,8 +14,8 @@ from ninja.pagination import paginate
 from PIL import Image
 
 from apps.accounts.schemas import AvatarOut, ImpersonateUserOut, UserOut, UserPatchIn
-from apps.base.ninja_pagination import make_pagination
-from apps.base.permissions import require_authenticated
+from common.ninja_pagination import make_pagination
+from common.permissions import require_authenticated
 
 logger = logging.getLogger(__name__)
 

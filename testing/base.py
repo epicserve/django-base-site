@@ -7,13 +7,13 @@ from django.test import Client, TestCase
 from django.test.utils import CaptureQueriesContext
 
 from apps.accounts.models import User
-from apps.base.tests import sign_in as sign_in_module
 from apps.organizations.models import Organization
+from testing import sign_in as sign_in_module
 
 
 class BaseTest(TestCase):
     def sign_in(self, user: User, org: Organization | None = None) -> Client:
-        """Sign `self.client` in as `user` with `org` selected; see `apps.base.tests.sign_in.sign_in`."""
+        """Sign `self.client` in as `user` with `org` selected; see `testing.sign_in.sign_in`."""
         return sign_in_module.sign_in(self.client, user, org)
 
     def assert_queries_dont_grow(self, url: str, add_rows: Callable[[], object], *, min_new_rows: int = 3) -> None:

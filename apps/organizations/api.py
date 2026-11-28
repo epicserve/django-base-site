@@ -8,8 +8,6 @@ from ninja.errors import HttpError
 from ninja.pagination import paginate
 from ninja.throttling import UserRateThrottle
 
-from apps.base.ninja_pagination import LegacyPagination
-from apps.base.permissions import require_authenticated
 from apps.organizations.models import Organization, OrganizationInvite, OrganizationMember
 from apps.organizations.permissions import require_org_perm
 from apps.organizations.roles import OrgPerm, OrgRole, can_assign_role, get_org_role, role_permissions
@@ -29,6 +27,8 @@ from apps.organizations.schemas import (
     SwitchListItemOut,
 )
 from apps.organizations.session import remove_org, save_counts, save_org_data
+from common.ninja_pagination import LegacyPagination
+from common.permissions import require_authenticated
 
 orgs_router = Router(tags=["organizations"])
 members_router = Router(tags=["organization-members"])

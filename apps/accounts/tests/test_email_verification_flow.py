@@ -15,8 +15,8 @@ from django.test import override_settings
 from allauth.account.models import EmailAddress, EmailConfirmationHMAC
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
-from apps.base.tests.sign_in import api_sign_in
+from testing import BaseTest
+from testing.sign_in import api_sign_in
 
 
 def _extract_key_from_email(body: str) -> str:

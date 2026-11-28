@@ -54,13 +54,13 @@ def sign_in(page, live_server):
     Sign the browser in as a user without the sign-in form, then open `path` and return its response.
 
     Use it in every test that isn't about signing in. It builds the session in this process with
-    `apps.base.tests.sign_in.sign_in` (the user's primary organization selected unless `org` is given) and hands the
+    `testing.sign_in.sign_in` (the user's primary organization selected unless `org` is given) and hands the
     browser its cookie, so the first page the browser loads is the one under test.
     """
     from django.conf import settings
     from django.test import Client
 
-    from apps.base.tests.sign_in import sign_in as sign_in_client
+    from testing.sign_in import sign_in as sign_in_client
 
     def _sign_in(user, path: str, *, org=None):
         client = sign_in_client(Client(), user, org)

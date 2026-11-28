@@ -7,12 +7,12 @@ import pytest
 from ninja.errors import HttpError
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
 from apps.billing.api import create_checkout, create_portal, get_subscription
 from apps.billing.schemas import CheckoutIn
 from apps.organizations.recipes import make_member, make_org
 from apps.organizations.roles import ROLE_PERMISSIONS, OrgPerm, OrgRole
 from apps.organizations.session import MockedOrg
+from testing import BaseTest
 
 
 def _grant_members(*perms):

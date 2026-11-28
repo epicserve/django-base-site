@@ -50,13 +50,13 @@ def send_email(
 
 def queue_email(message: EmailMessage) -> None:
     """
-    Send a built message from a Celery worker (`apps.base.tasks.send_email_message`) instead of this process.
+    Send a built message from a Celery worker (`common.tasks.send_email_message`) instead of this process.
 
     A mail server that's down or slow can't fail or hold up the request or task that sent the email: the worker
     retries with backoff. The message is already rendered, so the task gets only strings, and a row that changes
     after this call doesn't change what's sent. If the broker can't take the task, the error is logged, not raised.
     """
-    from apps.base.tasks import send_email_message
+    from common.tasks import send_email_message
 
     try:
         send_email_message.delay(email_to_dict(message))

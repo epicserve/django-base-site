@@ -1,8 +1,8 @@
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
-from apps.base.tests.sign_in import api_sign_in
 from apps.organizations.recipes import make_member, make_org
 from apps.organizations.roles import OrgRole
+from testing import BaseTest
+from testing.sign_in import api_sign_in
 
 APP_CONTEXT_URL = "/api/app-context/"
 SESSION_URL = "/_allauth/browser/v1/auth/session"

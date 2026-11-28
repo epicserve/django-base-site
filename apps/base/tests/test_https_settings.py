@@ -8,7 +8,7 @@ from django.urls import reverse
 
 import pytest
 
-from apps.base.tests import BaseTest
+from testing import BaseTest
 
 BASE_SETTINGS = settings.BASE_DIR / "config" / "settings" / "_base.py"
 

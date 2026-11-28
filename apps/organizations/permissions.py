@@ -1,7 +1,7 @@
 """
 Organization permission checks for ninja routes.
 
-Like the helpers in apps/base/permissions.py, these raise ``PermissionDenied``, which the global error handler in
+Like the helpers in common/permissions.py, these raise ``PermissionDenied``, which the global error handler in
 apps/base/errors.py converts to a 403 with a ``{detail: ...}`` body.
 """
 

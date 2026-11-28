@@ -13,9 +13,9 @@ from django.db import IntegrityError
 import pytest
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
 from apps.organizations.models import Organization, OrganizationMember
 from apps.organizations.recipes import make_org
+from testing import BaseTest
 
 BLANK = "This field cannot be blank."
 INVALID_SLUG = "Enter a valid name consisting of letters, numbers, underscores or hyphens."

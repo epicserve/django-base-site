@@ -10,8 +10,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from ..base.mixins import TimeStampModelMixin
-from ..base.utils.email import send_email
+from common.email import send_email
+from common.mixins import TimeStampModelMixin
+
 from .managers import OrganizationInviteQuerySet, OrganizationMemberQuerySet, OrganizationQuerySet
 from .roles import OrgPerm, OrgRole, roles_with_perm
 
