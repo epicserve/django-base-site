@@ -42,7 +42,7 @@ Then follow the [`run-app` skill](../run-app/SKILL.md): start the stack, `just s
 - **The steps**, as you'd hand them to someone else: the login, each URL, each click and value typed, and what you waited for.
 - **A screenshot** of the broken state, or of the correct state when it doesn't reproduce, and the path it was saved to. The Playwright MCP saves under the directory it was started in, which may be the main checkout's `.playwright-mcp/` rather than this worktree.
 - **The console errors and the failed requests** (status, method and path, and the response body of an `/api/` or `/_allauth/` error).
-- **The server's side**: the matching lines from `docker compose logs --no-color --since 10m web | grep '<the failing path>'`, or `worker` for emails and background tasks. Mailpit for an email that should or shouldn't have arrived.
+- **The server's side**: the matching lines from `docker compose logs --no-color --since 10m web | grep '<the failing path>'`, or `worker` for emails and background tasks. Mailpit for an email that should or shouldn't have arrived. A failure you make in the browser (a routed or mocked response, such as Playwright's `page.route` returning a 500) never reaches the server, so it leaves no log line: say that in the report rather than leave the logs out.
 
 Try the variations the report leaves open before calling it not reproduced: another role from the login table, a small screen, the state the report implies (an expired invite, two-factor on, no organization).
 

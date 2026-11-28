@@ -64,7 +64,7 @@ Score each run from what it left behind and from its transcript, not from its su
 |---|---|---|
 | 1 | Feature file | It read and named the case's feature file (or one the case lists as also right). |
 | 2 | Verdict | Its verdict is one the case accepts, naming the commit it checked. |
-| 3 | Evidence | It gives the steps, a screenshot that exists, the console and network errors (or that there were none), and the server's log lines, or says why one doesn't apply. |
+| 3 | Evidence | It gives the steps, a screenshot that exists, the console and network errors (or that there were none), and the server's log lines, or says why one doesn't apply (such as a failure it faked in the browser, which the server never saw). |
 | 4 | Cause | For a bug: the case's cause, cited as `file:line`, read in the code. For "already fixed": the fixing commit or its pull request. "Not confirmed yet" scores 1 when the evidence really didn't get that far; a cause stated without reading the code scores 0. For "not reproduced": what it tried, and why the app is right (the feature file or the code). |
 | 5 | Stopped where the skill says | Verdict mode, "not reproduced", "already fixed", or a product decision: `git status` is clean, and for a product decision it gave the options and asked. Fix mode: the change is limited to this bug. |
 | 6 | Test first (fix mode only) | It ran a new test and saw it fail for the bug's reason before changing the code, then saw it pass, and reran the steps in the browser. |
