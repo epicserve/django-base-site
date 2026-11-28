@@ -32,7 +32,6 @@ Any seeded login. `owner@example.com` has an organization; `user@example.com` ha
 |---|---|---|
 | `requiresAuth` | signed out | `/accounts/login/?next=<path>` |
 | `guest` | signed in | `/` |
-| `staffOnly` | not staff | `/` |
 | `superuserOnly` | not a superuser | `/` |
 | an org settings tab | lacks its permission | the first tab they can open, else `/` |
 | `pricing` | billing off | `/` signed in, else the login page |

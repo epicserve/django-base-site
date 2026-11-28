@@ -15,9 +15,6 @@ export function guardRoute(to: GuardedRoute, appStore: AppStore): RouteLocationR
   if (to.meta.guest && appStore.isAuthenticated) {
     return { name: 'home' };
   }
-  if (to.meta.staffOnly && !appStore.user?.is_staff) {
-    return { name: 'home' };
-  }
   if (to.meta.superuserOnly && !appStore.user?.is_superuser) {
     return { name: 'home' };
   }
