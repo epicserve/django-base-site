@@ -118,42 +118,53 @@ $(port_defaults)
 EOF
 }
 
-# A lock shared by every worktree of this repository, so concurrent setups choose ports one at a time. mkdir is atomic
-# and, unlike flock, on stock macOS. The holder's PID goes inside, so a lock left by a setup that died can be cleared.
-lock_dir=''
+# A lock shared by every worktree of this repository, so concurrent setups choose ports one at a time. Stock macOS has
+# no flock, so the lock is a symlink: `ln -s` is atomic and fails when the path exists, and the link's target is the
+# holder's token ("PID.RANDOM"), so the lock never exists without its holder's name.
+lock_path=''
+lock_token=''
 lock_held=''
 acquire_lock() {
     local git_dir holder waited=0
     git_dir=$(cd "$root" && cd "$(git rev-parse --git-common-dir)" && pwd)
-    lock_dir="$git_dir/worktree-setup.lock"
+    lock_path="$git_dir/worktree-setup.lock"
+    lock_token="$$.$RANDOM$RANDOM"
     trap release_lock EXIT
-    until mkdir "$lock_dir" 2>/dev/null; do
-        holder=$(cat "$lock_dir/pid" 2>/dev/null || true)
-        # Stale when its holder is gone, or when it has had no PID for a minute (the holder died before writing it).
-        # Rename it first, so two waiters can't both clear it and one delete the lock the other just took.
-        if { [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; } ||
-            { [ -z "$holder" ] && [ -n "$(find "$lock_dir" -maxdepth 0 -mmin +1 2>/dev/null)" ]; }; then
-            if mv "$lock_dir" "$lock_dir.stale.$$" 2>/dev/null; then
-                warn "Cleared a lock left by a setup that didn't finish: $lock_dir"
-                rm -rf "$lock_dir.stale.$$"
-            fi
+    until ln -sn "$lock_token" "$lock_path" 2>/dev/null; do
+        holder=$(readlink "$lock_path" 2>/dev/null || true)
+        if [ -n "$holder" ] && ! kill -0 "${holder%%.*}" 2>/dev/null; then
+            clear_stale_lock "$holder"
             continue
         fi
         if [ "$waited" -ge 3000 ]; then
             die "Gave up after 5 minutes waiting for another worktree's setup to choose its ports. If none is running," \
-                "delete $lock_dir and try again."
+                "delete $lock_path* and try again."
         fi
         [ "$waited" -gt 0 ] || info "Waiting for another worktree's setup to choose its ports"
         sleep 0.1
         waited=$((waited + 1))
     done
     lock_held=1
-    echo "$$" >"$lock_dir/pid"
+}
+
+# Remove the lock that a setup that has since died (HOLDER, its token) left behind. Checking that the holder is gone and
+# then deleting the lock isn't safe by itself: in between, the holder may have released it normally and another setup
+# taken it, and deleting that one would let two setups choose ports at once. So waiters take turns with a marker only
+# one of them can create, and read the lock again once they hold it. The holder is dead, so it can't release the lock
+# after that read, and no other waiter can delete it, so the lock is still the dead holder's when it's deleted.
+clear_stale_lock() {
+    local holder="$1" marker="$lock_path.clearing.$1"
+    mkdir "$marker" 2>/dev/null || return 0
+    if [ "$(readlink "$lock_path" 2>/dev/null || true)" = "$holder" ]; then
+        rm -f "$lock_path"
+        warn "Cleared a lock left by a setup that didn't finish: $lock_path"
+    fi
+    rmdir "$marker"
 }
 
 release_lock() {
     [ -n "$lock_held" ] || return 0
-    rm -rf "$lock_dir"
+    rm -f "$lock_path"
     lock_held=''
 }
 
