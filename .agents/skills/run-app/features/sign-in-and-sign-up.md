@@ -11,7 +11,7 @@ Signing in with a password or a passkey, entering a two-factor code when the acc
 | `/accounts/2fa/` | `two-factor` | |
 | `/accounts/logout/` | `logout` | |
 
-Open `/accounts/logout/` before switching users.
+Open `/accounts/logout/` before switching users, and wait for it to load `/accounts/login/`: opening another page first cancels the sign-out.
 
 ## Login and Data
 
@@ -43,14 +43,8 @@ The login page offers passkeys two ways: autofill on the email field, which star
 
 ## Pitfalls
 
-- **Signup is closed** unless `ACCOUNT_SIGNUP_OPEN` is on, and a new project's `.env` leaves it off. The page then shows "Sign up is currently closed.". To sign up, set `ACCOUNT_SIGNUP_OPEN=on` in `.env` and run `docker compose restart web`.
+- **Signup is closed** unless `ACCOUNT_SIGNUP_OPEN` is on, and a new project's `.env` leaves it off. The login page then hides "Create an Account" (and "Not a member?"), and `/accounts/signup/`, which still opens, shows "Sign up is currently closed.". Both read `signupOpen` from `/api/app-context/`. To sign up, set `ACCOUNT_SIGNUP_OPEN=on` in `.env` and run `docker compose restart web`.
 - **Signing out answers 401.** The `DELETE` to `/_allauth/browser/v1/auth/session` returns 401 when it succeeds. That's allauth's design, not an error. So does a pending two-factor sign-in.
-
-## Known Issues
-
-Tracked in the template's [django-base-site#1424](https://github.com/epicserve/django-base-site/issues/1424), item 3.
-
-- **"Create an Account"** shows on the login page even while signup is closed, and leads to "Sign up is currently closed.".
 
 ## Cleanup
 
@@ -60,6 +54,7 @@ Tracked in the template's [django-base-site#1424](https://github.com/epicserve/d
 ## Source and Tests
 
 - Views in `frontend/js/accounts/views/`: `LoginView.vue`, `TwoFactorView.vue`, `SignupView.vue`.
+- Vitest: `frontend/js/accounts/views/LoginView.test.ts` (the "Create an Account" link follows `signupOpen`).
 - `e2e/test_auth.py`: signing in and out, `next`, redirects, and the passkey prompt (`e2e/test_auth.py::TestPasskeyPrompt`).
 - `e2e/test_one_time_codes.py::TestOneTimeCodeFields::test_sign_in`: the two-factor code.
 - `e2e/test_passkeys.py::TestSignInWithAPasskey::test_loads_the_app_context_once`

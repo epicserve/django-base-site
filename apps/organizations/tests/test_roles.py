@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import AnonymousUser
 from django.core import mail
+from django.test import override_settings
 
 from apps.accounts.recipes import make_user
 from apps.organizations.models import OrganizationInvite, OrganizationMember
@@ -222,6 +223,8 @@ class TestRoleGrantsAreBounded(DunderMifflinTest):
         membership.refresh_from_db()
         assert membership.role == OrgRole.OWNER
 
+    # Open, so inviting an address without an account isn't refused for that (see test_api.py).
+    @override_settings(ACCOUNT_SIGNUP_OPEN=True)
     def test_invites_a_member_but_not_an_owner(self):
         self.sign_in(self.member, self.org)
 

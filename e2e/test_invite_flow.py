@@ -30,11 +30,12 @@ def invitee(db):
 
 
 class TestInviteFlow:
-    def test_the_invite_page(self, page: Page, live_server, org, user, invite, subtests):
+    def test_the_invite_page(self, page: Page, live_server, org, user, invite, subtests, settings):
         # Each case only reads, so they share one browser and database.
         from apps.organizations.recipes import make_invite
 
         with subtests.test("an anonymous visitor sees the organization and sender"):
+            settings.ACCOUNT_SIGNUP_OPEN = True
             page.goto(f"{live_server.url}/organizations/invite/{invite.key}/accept/")
 
             expect(page.get_by_text("You're Invited!")).to_be_visible()
@@ -44,6 +45,14 @@ class TestInviteFlow:
             expect(sentence).to_have_text("Michael Scott invited you to join Dunder Mifflin.")
             expect(page.get_by_role("button", name="Create an Account to Join")).to_be_visible()
             expect(page.get_by_role("button", name="I Already Have an Account")).to_be_visible()
+
+        with subtests.test("an anonymous visitor isn't offered an account while sign-up is closed"):
+            settings.ACCOUNT_SIGNUP_OPEN = False
+            page.goto(f"{live_server.url}/organizations/invite/{invite.key}/accept/")
+
+            expect(page.get_by_text("Sign up is currently closed.")).to_be_visible()
+            expect(page.get_by_role("button", name="I Already Have an Account")).to_be_visible()
+            expect(page.get_by_role("button", name="Create an Account to Join")).to_have_count(0)
 
         with subtests.test("an unknown key"):
             page.goto(f"{live_server.url}/organizations/invite/abc123notarealkey/accept/")

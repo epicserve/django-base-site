@@ -7,7 +7,6 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean;
     guest?: boolean;
-    staffOnly?: boolean;
     superuserOnly?: boolean;
     public?: boolean;
     publicChrome?: boolean;
@@ -189,12 +188,12 @@ export function createRouter(appStore: AppStore): Router {
         meta: { requiresAuth: true },
       },
 
-      // Impersonation (staff only)
+      // Impersonation (superuser only, like its search API and HIJACK_PERMISSION_CHECK)
       {
         path: '/impersonate/',
         name: 'impersonate',
         component: () => import('./views/ImpersonateSearchView.vue'),
-        meta: { requiresAuth: true, staffOnly: true },
+        meta: { requiresAuth: true, superuserOnly: true },
       },
 
       // Test notifications (superuser only)
@@ -213,7 +212,7 @@ export function createRouter(appStore: AppStore): Router {
         meta: { requiresAuth: true },
       },
 
-      // Public pricing page (uses MarketingLayout)
+      // Public pricing page, which draws its own header rather than AppLayout's
       {
         path: '/pricing/',
         name: 'pricing',

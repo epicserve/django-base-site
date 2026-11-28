@@ -17,7 +17,7 @@ Each feature file covers, as far as its feature needs:
 
 - `just doctor` passes: the stack is this checkout's, every service is up, and `just seed` has run (see [SKILL.md](../SKILL.md)).
 - `APP` is set from `scripts/worktree urls`, as in SKILL.md step 1. Mailpit is at the `Mailpit:` URL it prints.
-- You know which login to use. Each file names one; the table in SKILL.md step 3 lists them all. To switch, open `$APP/accounts/logout/` first.
+- You know which login to use. Each file names one; the table in SKILL.md step 3 lists them all. To switch, open `$APP/accounts/logout/` first and wait for the URL to reach `/accounts/login/`.
 - For an invite, run `just seed` first. Seeded invites expire 7 days after the last run, and `just doctor` doesn't check them. Rerunning gives each pending invite its 7 days again.
 - No modal or toast is open, and the page has finished loading (wait for its heading).
 

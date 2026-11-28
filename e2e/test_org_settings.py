@@ -13,6 +13,8 @@ from playwright.sync_api import Page, expect
 
 MEMBERS_PATH = "/organizations/dunder-mifflin/settings/members/"
 TEAMS_PATH = "/organizations/dunder-mifflin/settings/teams/"
+# Narrower than a table of names, emails and buttons.
+PHONE = {"width": 375, "height": 800}
 
 
 @pytest.fixture()
@@ -82,6 +84,30 @@ class TestMembersTab:
             expect(invite_row.get_by_text("Dwight Schrute", exact=True)).to_be_visible()
 
 
+class TestMembersTabOnAPhone:
+    def test_the_page_does_not_scroll_sideways(self, page: Page, sign_in, org, user, subtests):
+        from apps.accounts.recipes import make_user
+        from apps.organizations.recipes import make_invite, make_member
+
+        for i in range(12):
+            email = f"employee{i:02d}.with.a.long.address@dundermifflin.com"
+            make_member(org, make_user(email, first_name="Employee", last_name=f"{i:02d}"))
+        make_invite(org, user, email="guest.with.a.long.address@dundermifflin.com")
+        page.set_viewport_size(PHONE)
+        sign_in(user, MEMBERS_PATH)
+        expect(page.get_by_text("guest.with.a.long.address@dundermifflin.com")).to_be_visible()
+
+        with subtests.test("the page fits the window"):
+            # The tables are wider than the window, and used to widen the whole page instead of scrolling inside it.
+            width = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+            assert width[0] <= width[1]
+
+        with subtests.test("a row's controls can be tapped"):
+            row = page.get_by_role("row", name=re.compile("employee00.with.a.long.address@dundermifflin.com"))
+            row.get_by_role("button", name="Remove").click()
+            expect(page.get_by_role("dialog")).to_contain_text("Remove Employee 00 from Dunder Mifflin?")
+
+
 class TestChangeRole:
     def test_an_owner_makes_a_member_an_owner(self, page: Page, sign_in, org, user, dwight):
         from apps.organizations.models import OrganizationMember
@@ -106,8 +132,12 @@ class TestNonOwner:
 
         page.get_by_role("button", name="Dunder Mifflin").click()
 
-        expect(page.get_by_role("link", name="Switch Company")).to_be_visible()
+        # The UI calls it an organization everywhere, as in "Create Organization".
+        switch = page.get_by_role("link", name="Switch Organization", exact=True)
+        expect(switch).to_be_visible()
         expect(page.get_by_role("link", name="Settings", exact=True)).to_have_count(0)
+        switch.click()
+        expect(page.get_by_role("heading", name="Switch Organization", exact=True)).to_be_visible()
 
     def test_settings_redirect_home(self, page: Page, live_server, sign_in, dwight):
         # The settings APIs are owner-only; a member who types the URL used to get "No members." and an invite form.

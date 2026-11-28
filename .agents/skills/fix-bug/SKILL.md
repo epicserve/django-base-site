@@ -42,7 +42,7 @@ Then follow the [`run-app` skill](../run-app/SKILL.md): start the stack, `just s
 - **The steps**, as you'd hand them to someone else: the login, each URL, each click and value typed, and what you waited for.
 - **A screenshot** of the broken state, or of the correct state when it doesn't reproduce, and the path it was saved to. The Playwright MCP saves under the directory it was started in, which may be the main checkout's `.playwright-mcp/` rather than this worktree.
 - **The console errors and the failed requests** (status, method and path, and the response body of an `/api/` or `/_allauth/` error).
-- **The server's side**: the matching lines from `docker compose logs --no-color --since 10m web | grep '<the failing path>'`, or `worker` for emails and background tasks. Mailpit for an email that should or shouldn't have arrived.
+- **The server's side**: the matching lines from `docker compose logs --no-color --since 10m web | grep '<the failing path>'`, or `worker` for emails and background tasks. Mailpit for an email that should or shouldn't have arrived. A failure you make in the browser (a routed or mocked response, such as Playwright's `page.route` returning a 500) never reaches the server, so it leaves no log line: say that in the report rather than leave the logs out.
 
 Try the variations the report leaves open before calling it not reproduced: another role from the login table, a small screen, the state the report implies (an expired invite, two-factor on, no organization).
 
@@ -53,7 +53,7 @@ Give exactly one, naming the commit you checked (`git rev-parse --short HEAD`):
 | Verdict | It means |
 |---|---|
 | **Reproduced** | You saw the bug on a checkout that has the latest `origin/main`. When the feature file doesn't say what should happen in that state, say the expected behavior is yours. |
-| **Not reproduced** | You followed the steps and their likely variations on the latest `main`, and the app did what the feature file says it should. Say what you tried and what would help: the reporter's steps, their login's role, the version they ran, a screenshot. |
+| **Not reproduced** | You followed the steps and their likely variations on the latest `main`, and the app did what the feature file says it should. Say what you tried and what would help: the reporter's steps, their login's role, the version they ran, a screenshot. This includes a report of behavior that is working as designed, such as a role without the permission the reporter needs or a setting that's off: you see what they saw, but it's the rule, so cite the rule and offer the options as a product decision. |
 | **Already fixed on `main`** | It doesn't happen on the latest `main`, and you can show it did before: a commit on `main` that changed this behavior (`git log origin/main -- <the files involved>`, or `git log -S '<text from the screenshot>'`), or the bug seen on an older checkout, such as one behind `origin/main`. Name the commit. |
 
 The report:
@@ -90,3 +90,7 @@ Check whether the same mistake appears elsewhere (the same helper, the same patt
 Run `just verify`. When the change touches the SPA or a flow an e2e test covers, also run `just test_e2e`.
 
 One bug per pull request. Its description gives the verdict and the evidence from step 3, the cause with its `file:line`, and names the test that failed before the fix and passes after it.
+
+## Changing this skill
+
+This section is for whoever edits `fix-bug`, `run-app` or the feature map, not for working a bug report. After such a change, rerun the hand-run eval described in `.agents/skills/fix-bug/evals/README.md`, which checks that a fresh agent can still follow them.

@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
 import type { components } from '@/api/schema';
-import { api, unwrap } from '@/utils/api';
+import { api, parseErrors, unwrap } from '@/utils/api';
 import { startImpersonating } from '@/utils/hijack';
 import UserAvatar from '@/components/UserAvatar.vue';
 
 const query = ref('');
 const results = ref<components['schemas']['ImpersonateUserOut'][]>([]);
 const loading = ref(false);
+const searchError = ref('');
 const selectedIndex = ref(-1);
 const rowRefs = ref<HTMLElement[]>([]);
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
@@ -17,14 +18,21 @@ watch(query, (q) => {
   if (q.trim().length < 2) {
     results.value = [];
     selectedIndex.value = -1;
+    searchError.value = '';
     return;
   }
   debounceTimer = setTimeout(async () => {
     loading.value = true;
+    searchError.value = '';
     try {
       rowRefs.value = [];
       results.value = await unwrap(api.GET('/api/users/impersonate-search/', { params: { query: { q: q.trim() } } }));
       selectedIndex.value = results.value.length ? 0 : -1;
+    } catch (err) {
+      // An empty list would read as "No users found", so say the search itself failed.
+      results.value = [];
+      selectedIndex.value = -1;
+      searchError.value = parseErrors(err).detail?.[0] || 'Failed to search users.';
     } finally {
       loading.value = false;
     }
@@ -141,6 +149,13 @@ function onRowKeydown(e: KeyboardEvent, index: number) {
           </tbody>
         </table>
       </div>
+    </div>
+    <div
+      v-else-if="searchError && !loading"
+      role="alert"
+      class="mt-6 rounded-xl border border-red-200 bg-red-50 px-8 py-10 text-center shadow-sm dark:border-red-800 dark:bg-red-900/30"
+    >
+      <p class="text-red-700 dark:text-red-300">{{ searchError }}</p>
     </div>
     <div
       v-else-if="query.trim().length >= 2 && !loading"
