@@ -209,7 +209,7 @@ _generate_api_types out_dir:
     {{ bun_cmd_prefix }} bun frontend/config/generate-api-types.mjs "$spec_dir/allauth.json" "{{ out_dir }}/allauth.d.ts"
 
 # Lint everything
-lint: lint_js lint_html lint_py lint_migrations lint_deploy lint_types lint_api_types lint_ts
+lint: lint_js lint_html lint_py lint_imports lint_migrations lint_deploy lint_types lint_api_types lint_ts
 
 # Fail if the checked-in API types in frontend/js/api/ don't match the backend's schemas
 lint_api_types: _require_native_tools _require_node_modules
@@ -256,6 +256,13 @@ lint_api_types: _require_native_tools _require_node_modules
     just _start_msg "Checking code using ruff {{ ruff_version }}"
     uvx "ruff@{{ ruff_version }}" check
     uvx "ruff@{{ ruff_version }}" format --check
+
+# Check which apps each app may import: the contracts under [tool.importlinter] in pyproject.toml (AGENTS.md's "App
+# Layers"). It runs from the locked dev dependencies, not a one-off `uvx`, so import-linter and its grimp graph builder
+# match uv.lock and its hashes.
+@lint_imports:
+    just _start_msg "Checking app imports using import-linter"
+    {{ python_cmd_prefix }} lint-imports
 
 # Type-check the SPA's TypeScript and Vue files with vue-tsc
 @lint_ts: _require_native_tools _require_node_modules

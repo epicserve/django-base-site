@@ -7,11 +7,11 @@ import pytest
 from allauth.account.models import EmailAddress
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
-from apps.base.tests.mail import record_queued_emails, use_failing_mail_server
 from apps.organizations.models import Organization, OrganizationInvite, OrganizationMember
 from apps.organizations.recipes import make_invite, make_member, make_org
 from apps.organizations.roles import OrgPerm, OrgRole
+from testing import BaseTest
+from testing.mail import record_queued_emails, use_failing_mail_server
 
 
 class OrganizationAPITestBase(BaseTest):

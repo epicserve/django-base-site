@@ -1,7 +1,7 @@
 from django.db import models
 
-from apps.base.mixins import TimeStampModelMixin
 from apps.billing.constants import ACTIVE_STATUSES, BillingCycle, SubscriptionStatus
+from common.mixins import TimeStampModelMixin
 
 
 class BillingCustomer(TimeStampModelMixin):

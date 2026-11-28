@@ -16,9 +16,9 @@ import json
 from django.test import override_settings
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
 from apps.organizations.models import OrganizationInvite, OrganizationMember
 from apps.organizations.recipes import make_org
+from testing import BaseTest
 
 OUTSIDER_EMAIL = "jan.levinson@corporate.example"
 

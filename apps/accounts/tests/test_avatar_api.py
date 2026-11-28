@@ -5,7 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
+from testing import BaseTest
 
 URL = "/api/avatar/"
 

@@ -12,11 +12,11 @@ from django.core.cache import cache
 from django.test import Client, override_settings
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
-from apps.base.tests.sign_in import sign_in
 from apps.organizations.api import INVITE_THROTTLES
 from apps.organizations.models import OrganizationInvite
 from apps.organizations.recipes import make_org
+from testing import BaseTest
+from testing.sign_in import sign_in
 
 HOUR = 60 * 60
 

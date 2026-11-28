@@ -8,10 +8,10 @@ import pytest
 from kombu.exceptions import OperationalError
 
 from apps.accounts.recipes import make_user
-from apps.base.tasks import send_email_message
-from apps.base.tests import BaseTest
-from apps.base.tests.mail import record_queued_emails, use_failing_mail_server
-from apps.base.utils.email import email_to_dict, queue_email, send_email
+from common.email import email_to_dict, queue_email, send_email
+from common.tasks import send_email_message
+from testing import BaseTest
+from testing.mail import record_queued_emails, use_failing_mail_server
 
 
 class TestSendEmail(BaseTest):
@@ -102,7 +102,7 @@ class TestQueueEmail:
         monkeypatch.setattr("celery.app.task.Task.apply_async", broker_down)
         message = EmailMessage("Welcome", "Body", "from@example.com", ["to@example.com"])
 
-        with caplog.at_level(logging.ERROR, logger="apps.base.utils.email"):
+        with caplog.at_level(logging.ERROR, logger="common.email"):
             queue_email(message)
 
         assert "Couldn't queue the email 'Welcome'" in caplog.text

@@ -11,9 +11,9 @@ import pytest
 
 from apps.accounts.models import User
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
-from apps.base.tests.mail import record_queued_emails, use_failing_mail_server
-from apps.base.tests.sign_in import api_sign_in
+from testing import BaseTest
+from testing.mail import record_queued_emails, use_failing_mail_server
+from testing.sign_in import api_sign_in
 
 SIGNUP_URL = "/_allauth/browser/v1/auth/signup"
 RESET_REQUEST_URL = "/_allauth/browser/v1/auth/password/request"

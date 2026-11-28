@@ -7,7 +7,7 @@ from allauth.account import signals
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.core import context as allauth_context
 
-from apps.base.utils.email import queue_email
+from common.email import queue_email
 
 
 class AccountAdapter(DefaultAccountAdapter):
@@ -16,7 +16,7 @@ class AccountAdapter(DefaultAccountAdapter):
 
     def send_mail(self, template_prefix: str, email: str, context: dict) -> None:
         """
-        Queue allauth's emails for a Celery worker, like `apps.base.utils.email.send_email`.
+        Queue allauth's emails for a Celery worker, like `common.email.send_email`.
 
         Then a mail server that's down can't fail a signup, a password reset, or anything else that sends a
         verification code or security notice. This is allauth's `DefaultAccountAdapter.send_mail` with

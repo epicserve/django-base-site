@@ -1,10 +1,10 @@
 import json
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
 from apps.organizations.recipes import make_org
 from apps.teams.models import Team
 from apps.teams.recipes import make_team
+from testing import BaseTest
 
 LIST_URL = "/api/teams/"
 

@@ -1,5 +1,5 @@
 from apps.accounts.recipes import make_superuser, make_user
-from apps.base.tests import BaseTest
+from testing import BaseTest
 
 APP_CONTEXT_URL = "/api/app-context/"
 HIDE_URL = "/api/impersonation/hide-banner/"

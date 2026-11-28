@@ -4,9 +4,9 @@ import logging
 from django.test import override_settings
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
 from apps.notifications.models import NotificationPreference
 from apps.notifications.recipes import COMMENTS_CATEGORY
+from testing import BaseTest
 
 PREFS_URL = "/api/notifications/preferences/"
 

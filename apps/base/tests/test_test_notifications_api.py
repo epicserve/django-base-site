@@ -2,9 +2,9 @@ import json
 import logging
 
 from apps.accounts.recipes import make_superuser, make_user
-from apps.base.tests import BaseTest
 from apps.notifications.models import Notification
 from apps.organizations.recipes import make_member, make_org
+from testing import BaseTest
 
 URL = "/api/test-notifications/"
 

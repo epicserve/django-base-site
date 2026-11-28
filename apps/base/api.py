@@ -6,16 +6,16 @@ from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 
 from apps.accounts.models import User
-from apps.base.permissions import require_superuser
 from apps.base.schemas import AppContextOut, MessageOut, StaffUserOut, VersionOut
 from apps.base.templatetags.vite import _get_manifest, vite_settings
-from apps.base.utils.email import send_email
-from apps.base.utils.timezones import get_timezone_label
 from apps.billing.access import org_billing_summary
 from apps.notifications.services import notify
 from apps.organizations.models import Organization, OrganizationMember
 from apps.organizations.roles import get_org_role, role_permissions
 from apps.organizations.session import get_member_count, get_owner_count
+from common.email import send_email
+from common.permissions import require_superuser
+from common.timezones import get_timezone_label
 
 router = Router(tags=["app"])
 
@@ -184,7 +184,7 @@ def send_test_notification(request, payload: TestNotificationIn):
         )
 
     recipient_label = f"{recipient.get_full_name() or recipient.username} ({recipient.email})"
-    # The email is queued for a Celery worker (apps.base.utils.email.queue_email), so it hasn't been sent yet.
+    # The email is queued for a Celery worker (common.email.queue_email), so it hasn't been sent yet.
     if payload.send_email and payload.send_in_app:
         return {"message": f"Email queued and in-app notification sent to {recipient_label}"}
     if payload.send_email:

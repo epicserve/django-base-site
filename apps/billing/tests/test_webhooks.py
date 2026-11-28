@@ -18,14 +18,14 @@ import pytest
 import stripe
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
-from apps.base.tests.mail import record_queued_emails, use_failing_mail_server
 from apps.billing.constants import WEBHOOK_MAX_FAILURES, SubscriptionStatus
 from apps.billing.models import WebhookEvent
 from apps.billing.recipes import BILLING_SETTINGS, make_customer, make_subscription
 from apps.billing.webhooks import stripe_webhook
 from apps.notifications.models import Notification
 from apps.organizations.recipes import make_org
+from testing import BaseTest
+from testing.mail import record_queued_emails, use_failing_mail_server
 
 
 def _post(event: dict):
@@ -160,7 +160,7 @@ class TestEventHandlers(BaseTest):
         # Don't actually send emails or notify in this test — the handler imports
         # them lazily, so we patch the symbols at the point of use.
         self.enterContext(mock.patch("apps.notifications.services.notify", return_value=[]))
-        self.enterContext(mock.patch("apps.base.utils.email.send_email", return_value=None))
+        self.enterContext(mock.patch("apps.notifications.email.send_email", return_value=None))
         event = {
             "id": "evt_del",
             "type": "customer.subscription.deleted",

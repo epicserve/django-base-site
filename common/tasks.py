@@ -1,7 +1,7 @@
 from botocore.exceptions import BotoCoreError, ClientError
 from celery import shared_task
 
-from apps.base.utils.email import email_from_dict
+from common.email import email_from_dict
 
 
 # Transport errors: smtplib's errors, socket errors and timeouts are all OSError; SES (django-ses) raises botocore's.
@@ -15,5 +15,5 @@ from apps.base.utils.email import email_from_dict
     max_retries=8,
 )
 def send_email_message(message: dict) -> None:
-    """Send a message that `apps.base.utils.email.queue_email` serialized."""
+    """Send a message that `common.email.queue_email` serialized."""
     email_from_dict(message).send()

@@ -1,7 +1,7 @@
 import json
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
+from testing import BaseTest
 
 
 def _detail_url(pk: int) -> str:

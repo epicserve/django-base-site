@@ -9,7 +9,7 @@ import pytest
 import config.urls
 from apps.accounts.recipes import make_user
 from apps.base.debug_toolbar import ENABLED_COOKIE, show_toolbar
-from apps.base.tests import BaseTest
+from testing import BaseTest
 
 
 @pytest.fixture()

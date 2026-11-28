@@ -10,10 +10,10 @@ import json
 from unittest.mock import patch
 
 from apps.accounts.recipes import make_user
-from apps.base.tests import BaseTest
 from apps.organizations.models import OrganizationMember
 from apps.organizations.recipes import make_member, make_org
 from apps.organizations.roles import ROLE_PERMISSIONS, OrgPerm, OrgRole
+from testing import BaseTest
 
 
 def _membership(org, email, role):

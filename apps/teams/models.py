@@ -1,8 +1,8 @@
 from django.conf import settings
 from django.db import models
 
-from apps.base.mixins import TimeStampModelMixin
 from apps.teams.managers import TeamQuerySet
+from common.mixins import TimeStampModelMixin
 
 
 class Team(TimeStampModelMixin, models.Model):

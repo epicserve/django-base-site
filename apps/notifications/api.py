@@ -7,7 +7,6 @@ from ninja import Query, Router, Status
 from ninja.errors import HttpError
 from ninja.pagination import paginate
 
-from apps.base.ninja_pagination import LegacyPagination
 from apps.notifications.categories import get_categories, get_category
 from apps.notifications.constants import NotificationChannel
 from apps.notifications.models import Notification, NotificationPreference
@@ -20,6 +19,7 @@ from apps.notifications.schemas import (
     NotificationPreferencePatchIn,
     UnreadCountOut,
 )
+from common.ninja_pagination import LegacyPagination
 
 router = Router(tags=["notifications"])
 

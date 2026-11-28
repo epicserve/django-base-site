@@ -47,6 +47,7 @@ dev = [
     "readable-log-formatter",
     "ruff",
     "pytest-xdist~=3.8",
+    "import-linter>=2.17",
 ]
 
 [tool.ty]
@@ -133,6 +134,7 @@ ignore = ["D100", "D101", "D102", "D103", "D104", "D106", "D107", "D203", "D212"
 
 [tool.ruff.lint.per-file-ignores]
 "**/{tests}/*" = ["S101"]
+"testing/*" = ["S101"]
 "e2e/*" = ["S101"]
 # Generated migration files commonly exceed line length on big choice lists.
 "**/migrations/*" = ["E501"]
@@ -146,6 +148,46 @@ extend-immutable-calls = ["ninja.Query", "ninja.File", "ninja.Form", "ninja.Body
 
 [tool.ruff.lint.isort]
 section-order = ["future", "standard-library", "django", "third-party", "first-party", "local-folder", ]
+
+[tool.importlinter]
+# `just lint` runs these contracts (`lint-imports`). AGENTS.md's "App Layers" section says what each app may import.
+# `testing` (BaseTest and the sign_in helpers) isn't a root package: it signs users in, so it imports accounts and
+# organizations, and every app's tests import it.
+root_packages = ["apps", "common"]
+
+[[tool.importlinter.contracts]]
+id = "common"
+name = "common imports no app"
+type = "forbidden"
+source_modules = ["common"]
+forbidden_modules = ["apps"]
+
+[[tool.importlinter.contracts]]
+id = "layers"
+name = "Each app imports only the apps in the layers below it"
+type = "layers"
+containers = ["apps"]
+# Top to bottom. Apps on one line split by `|` are independent: neither imports the other. A new feature app goes on
+# the line with teams (`teams | projects`); `exhaustive` fails on an app that isn't listed.
+layers = [
+    "base",
+    "teams",
+    "billing",
+    "notifications",
+    "organizations",
+    "accounts",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+id = "billing"
+name = "Other apps reach billing only through apps.billing.access"
+type = "protected"
+protected_modules = ["apps.billing"]
+allowed_importers = ["apps.billing"]
+ignore_imports = [
+    "apps.** -> apps.billing.access",
+]
 
 [tool.uv]
 # Skip releases less than 7 days old. To take one sooner, add the package to
