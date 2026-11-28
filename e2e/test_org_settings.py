@@ -13,8 +13,6 @@ from playwright.sync_api import Page, expect
 
 MEMBERS_PATH = "/organizations/dunder-mifflin/settings/members/"
 TEAMS_PATH = "/organizations/dunder-mifflin/settings/teams/"
-# Narrower than a table of names, emails and buttons.
-PHONE = {"width": 375, "height": 800}
 
 
 @pytest.fixture()
@@ -85,7 +83,7 @@ class TestMembersTab:
 
 
 class TestMembersTabOnAPhone:
-    def test_the_page_does_not_scroll_sideways(self, page: Page, sign_in, org, user, subtests):
+    def test_the_page_does_not_scroll_sideways(self, page: Page, phone, sign_in, org, user, subtests):
         from apps.accounts.recipes import make_user
         from apps.organizations.recipes import make_invite, make_member
 
@@ -93,7 +91,6 @@ class TestMembersTabOnAPhone:
             email = f"employee{i:02d}.with.a.long.address@dundermifflin.com"
             make_member(org, make_user(email, first_name="Employee", last_name=f"{i:02d}"))
         make_invite(org, user, email="guest.with.a.long.address@dundermifflin.com")
-        page.set_viewport_size(PHONE)
         sign_in(user, MEMBERS_PATH)
         expect(page.get_by_text("guest.with.a.long.address@dundermifflin.com")).to_be_visible()
 

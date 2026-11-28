@@ -49,6 +49,12 @@ def org(user):
 
 
 @pytest.fixture()
+def phone(page):
+    """Make the window as wide as a small phone, narrower than a table of names, emails and buttons."""
+    page.set_viewport_size({"width": 375, "height": 800})
+
+
+@pytest.fixture()
 def sign_in(page, live_server):
     """
     Sign the browser in as a user without the sign-in form, then open `path` and return its response.

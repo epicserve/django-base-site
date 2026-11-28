@@ -20,7 +20,7 @@ const tabs = [
   <div class="mx-auto max-w-2xl w-full">
     <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Account Settings</h1>
     <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
-      <nav class="flex gap-4 -mb-px">
+      <nav class="flex flex-wrap gap-4 -mb-px">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.label"

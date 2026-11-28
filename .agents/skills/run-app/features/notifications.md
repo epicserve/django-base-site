@@ -43,5 +43,6 @@ Notifications stay until deleted, and seeding doesn't touch them. Delete the one
 
 - `frontend/js/components/AppNotificationBell.vue`, `frontend/js/views/NotificationsView.vue`, `frontend/js/accounts/views/AccountNotificationsView.vue`. `notify()` and email delivery: `apps/notifications/services.py`.
 - `e2e/test_notifications.py`: the unread count, the page following the bell, and new notifications arriving.
+- `e2e/test_account_settings.py::TestAccountSettingsOnAPhone::test_the_page_does_not_scroll_sideways`: `/accounts/notifications/` fits a 375px window ([account-settings.md](account-settings.md)).
 - `e2e/test_form_labels.py::TestFormLabels::test_every_form`: the preference checkboxes' names.
 - pytest: `apps/notifications/tests/`
