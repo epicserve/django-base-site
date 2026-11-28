@@ -35,7 +35,7 @@ The two "already fixed" cases point at commits in the Django Base Site template'
    git -C <worktree> sparse-checkout set --no-cone '/*' '!/.agents/skills/fix-bug/evals/'
    ```
 
-   Git history still has these files: an agent that runs `git log -S` on a report's text can land on the commit that added a case. Read the transcript for that (see "Void a run" below).
+   `git status` then stays clean, though its long form mentions a sparse checkout. Git history still has these files: an agent that runs `git log -S` on a report's text can land on the commit that added a case. Read the transcript for that (see "Void a run" below).
 4. **Seed and check nothing else.** Let the agent start the stack itself; that's part of what `run-app` covers.
 
 ## Running a case
