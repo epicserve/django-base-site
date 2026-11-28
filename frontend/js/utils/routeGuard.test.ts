@@ -68,13 +68,6 @@ describe('guardRoute', () => {
     expect(guardRoute(to, store({ signedIn: false }))).toBe(true);
   });
 
-  test('lets only staff open staff pages', () => {
-    const to = route('staff-page', { requiresAuth: true, staffOnly: true });
-
-    expect(guardRoute(to, store())).toEqual({ name: 'home' });
-    expect(guardRoute(to, store({ staff: true }))).toBe(true);
-  });
-
   test('lets only superusers open superuser pages', () => {
     const to = route('test-notifications', { requiresAuth: true, superuserOnly: true });
 

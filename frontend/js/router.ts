@@ -7,7 +7,6 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean;
     guest?: boolean;
-    staffOnly?: boolean;
     superuserOnly?: boolean;
     public?: boolean;
     publicChrome?: boolean;
