@@ -115,7 +115,7 @@ onMounted(loadData);
 <template>
   <div>
     <!-- Members -->
-    <div class="mb-6">
+    <div class="mb-6 overflow-x-auto">
       <table class="w-full text-left">
         <thead>
           <tr class="border-b border-gray-200 dark:border-gray-700">
@@ -186,7 +186,7 @@ onMounted(loadData);
     </div>
 
     <!-- Pending Invitations -->
-    <div v-if="invites.length > 0" class="mb-6">
+    <div v-if="invites.length > 0" class="mb-6 overflow-x-auto">
       <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Pending Invitations</h4>
       <table class="w-full text-left">
         <thead>

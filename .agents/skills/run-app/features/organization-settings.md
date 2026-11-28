@@ -43,6 +43,7 @@ As the owner, on the Teams tab:
 - **The server refuses** removing yourself, and removing or demoting the last owner; that error names the permission nobody else would hold. Your own row's buttons are disabled.
 - **Teams' row buttons** ("Edit" and "Delete") stay transparent until hover, but Playwright can still click them.
 - **With billing on**, a plan without teams shows "Teams Aren't Included on Your Current Plan" in place of the Teams tab's content.
+- **At phone width** the Members and Pending Invitations tables scroll sideways inside their own box (`overflow-x-auto`), so the page itself doesn't; the Teams table does the same through `AppListCard`. Check with `document.documentElement.scrollWidth <= clientWidth` at 375px.
 - **General** is a placeholder with no form.
 
 ## Cleanup
@@ -54,7 +55,7 @@ As the owner, on the Teams tab:
 ## Source and Tests
 
 - Tabs and their permissions: `frontend/js/utils/orgSettings.ts`, inside `frontend/js/layouts/OrgSettingsLayout.vue`. Members: `frontend/js/apps/ManageOrganizationApp.vue`. Teams: `frontend/js/apps/ManageTeamsApp.vue`. General: `frontend/js/views/settings/GeneralView.vue`.
-- `e2e/test_org_settings.py`: listing every page of members, the invite list, changing a role, and what a member sees.
+- `e2e/test_org_settings.py`: listing every page of members, the invite list, the Members tab at phone width (`e2e/test_org_settings.py::TestMembersTabOnAPhone::test_the_page_does_not_scroll_sideways`), changing a role, and what a member sees.
 - `e2e/test_form_errors.py`, `e2e/test_form_labels.py`: the team and invite forms.
 - pytest: `apps/organizations/tests/`, `apps/teams/tests/`
 - Vitest: `frontend/js/utils/orgSettings.test.ts`, `frontend/js/utils/routeGuard.test.ts`
