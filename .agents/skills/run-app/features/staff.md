@@ -20,6 +20,7 @@ The superuser: `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` in `.env
 ## Impersonating a User
 
 1. User menu → "Impersonate User". Type one word (a name, username or email) into the search box. Each field is searched separately, so a full name finds nothing.
+   If nobody matches, it says `No users found matching "{query}"`. If the search request fails, it shows an alert (`role="alert"`) with the server's message, or "Failed to search users." when there is none, never the no-match text. To see it, route `/api/users/impersonate-search/**` to a 500 in Playwright: a failure faked in the browser leaves no line in `docker compose logs web`.
 2. Wait for the results table, then click a row. The page posts to `/hijack/acquire/` and opens `/` as that user.
 3. Expect the banner "Impersonating {name}" (`role="status"`), with "Stop Impersonating" and "Hide Banner".
 4. Click "Stop Impersonating" (or the user menu's) to post to `/hijack/release/` and become yourself again.
@@ -51,5 +52,5 @@ User menu → "Debug Toolbar" (DEBUG only) sets the `debug_toolbar` cookie and r
 - `e2e/test_content_security_policy.py::TestNoPageBreaksThePolicy::test_the_admin`
 - `e2e/test_form_labels.py`: the test notification form.
 - `e2e/test_dev_tool_links.py::TestDevToolLinks::test_links_use_this_stacks_ports`: the "Mailpit" and "Silo Admin" links.
-- Vitest: `frontend/js/utils/routeGuard.test.ts` (who may open `/impersonate/`).
+- Vitest: `frontend/js/utils/routeGuard.test.ts` (who may open `/impersonate/`), `frontend/js/views/ImpersonateSearchView.test.ts` (results, no match, and a failed search).
 - pytest: `apps/base/tests/test_impersonation_banner.py`, `apps/base/tests/test_test_notifications_api.py`, `apps/base/tests/test_debug_toolbar.py`, `apps/base/tests/test_app_context_api.py` (the Mailpit and Silo ports)
