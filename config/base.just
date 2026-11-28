@@ -11,7 +11,6 @@ bun_cmd_prefix := env_var_or_default('BUN_CMD_PREFIX', 'docker compose run --no-
 # Native (uvx/bunx) tool versions, read from the lockfiles so they match Docker + CI
 ruff_version := `grep -A1 '^name = "ruff"$' uv.lock | grep -m1 '^version = ' | sed -E 's/version = "([^"]+)"/\1/'`
 djlint_version := `grep -A1 '^name = "djlint"$' uv.lock | grep -m1 '^version = ' | sed -E 's/version = "([^"]+)"/\1/'`
-import_linter_version := `grep -A1 '^name = "import-linter"$' uv.lock | grep -m1 '^version = ' | sed -E 's/version = "([^"]+)"/\1/'`
 oxfmt_version := `grep -m1 '"oxfmt":' package.json | sed -E 's/.*"oxfmt": *"([^"]+)".*/\1/'`
 oxlint_version := `grep -m1 '"oxlint":' package.json | sed -E 's/.*"oxlint": *"([^"]+)".*/\1/'`
 
@@ -259,10 +258,11 @@ lint_api_types: _require_native_tools _require_node_modules
     uvx "ruff@{{ ruff_version }}" format --check
 
 # Check which apps each app may import: the contracts under [tool.importlinter] in pyproject.toml (AGENTS.md's "App
-# Layers"). import-linter reads the source without importing it, so it needs no project dependencies.
-@lint_imports: _require_native_tools
-    just _start_msg "Checking app imports using import-linter {{ import_linter_version }}"
-    uvx --from "import-linter@{{ import_linter_version }}" lint-imports
+# Layers"). It runs from the locked dev dependencies, not a one-off `uvx`, so import-linter and its grimp graph builder
+# match uv.lock and its hashes.
+@lint_imports:
+    just _start_msg "Checking app imports using import-linter"
+    {{ python_cmd_prefix }} lint-imports
 
 # Type-check the SPA's TypeScript and Vue files with vue-tsc
 @lint_ts: _require_native_tools _require_node_modules
