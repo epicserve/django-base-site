@@ -43,7 +43,7 @@ The login page offers passkeys two ways: autofill on the email field, which star
 
 ## Pitfalls
 
-- **Signup is closed** unless `ACCOUNT_SIGNUP_OPEN` is on, and a new project's `.env` leaves it off. The login page then hides "Create an Account" (and "Not a member?"), and `/accounts/signup/`, which still opens, shows "Sign up is currently closed.". Both read `signupOpen` from `/api/app-context/`. To sign up, set `ACCOUNT_SIGNUP_OPEN=on` in `.env` and run `docker compose restart web`.
+- **Signup is closed** unless `ACCOUNT_SIGNUP_OPEN` is on, and a new project's `.env` leaves it off. The login page then hides "Create an Account" (and "Not a member?"), the invite page hides its sign-up button, the pricing page's signed-out plan buttons say "Sign In" ([billing.md](billing.md)), and `/accounts/signup/`, which still opens, shows "Sign up is currently closed.". Both read `signupOpen` from `/api/app-context/`. To sign up, set `ACCOUNT_SIGNUP_OPEN=on` in `.env` and run `docker compose restart web`.
 - **Signing out answers 401.** The `DELETE` to `/_allauth/browser/v1/auth/session` returns 401 when it succeeds. That's allauth's design, not an error. So does a pending two-factor sign-in.
 
 ## Cleanup

@@ -68,6 +68,15 @@ const annualSavingsPct = computed(() => {
 
 const ctaState = computed<CtaState>(() => {
   if (!appStore.isAuthenticated) {
+    if (!appStore.signupOpen) {
+      // The sign-up page only says "Sign up is currently closed.", so send them to sign in.
+      return {
+        label: 'Sign In',
+        action: () => router.push({ name: 'login', query: { next: '/pricing/' } }),
+        disabled: false,
+        hint: '',
+      };
+    }
     return {
       label: props.plan.is_free ? 'Get Started' : 'Sign Up',
       action: () => router.push({ name: 'signup', query: { next: '/pricing/' } }),
