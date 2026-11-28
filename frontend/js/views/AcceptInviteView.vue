@@ -147,7 +147,11 @@ onMounted(loadInvite);
       </div>
 
       <div v-else class="mt-6 space-y-2">
+        <p v-if="!appStore.signupOpen" class="pb-2 text-center text-sm text-gray-500 dark:text-gray-400">
+          Sign up is currently closed. If you already have an account, sign in to join.
+        </p>
         <button
+          v-if="appStore.signupOpen"
           type="button"
           class="w-full cursor-pointer rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
           @click="goToSignup"
