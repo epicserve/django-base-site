@@ -25,9 +25,12 @@ function rejectWith(status: number, data: unknown) {
 describe('AcceptInviteView', () => {
   let wrapper: VueWrapper | undefined;
 
+  let appStore: ReturnType<typeof initAppStore>;
+
   beforeEach(() => {
     vi.mocked(api.GET).mockResolvedValue({ data: invite, response: new Response() });
-    initAppStore().setUser({
+    appStore = initAppStore();
+    appStore.setUser({
       id: 1,
       email: 'ron.swanson@pawnee.example',
       username: 'ron.swanson',
@@ -65,6 +68,13 @@ describe('AcceptInviteView', () => {
     return wrapper;
   }
 
+  async function openSignedOut(signupOpen: boolean) {
+    appStore.clearUser();
+    appStore.signupOpen = signupOpen;
+    const page = await openInvite();
+    return { page, buttons: page.findAll('button').map((b) => b.text()) };
+  }
+
   async function click(name: string) {
     const page = await openInvite();
     const button = page.findAll('button').find((b) => b.text() === name);
@@ -73,6 +83,30 @@ describe('AcceptInviteView', () => {
     await flushPromises();
     return page;
   }
+
+  test('offers to create an account to someone signed out while sign-up is open', async () => {
+    const { page, buttons } = await openSignedOut(true);
+
+    expect(buttons).toEqual(['Create an Account to Join', 'I Already Have an Account']);
+    expect(page.text()).not.toContain('Sign up is currently closed.');
+  });
+
+  test("doesn't offer to create an account to someone signed out while sign-up is closed", async () => {
+    // The button led to "Sign up is currently closed.", a dead end.
+    const { page, buttons } = await openSignedOut(false);
+
+    expect(page.find('h1').text()).toBe("You're Invited!");
+    expect(buttons).toEqual(['I Already Have an Account']);
+    expect(page.text()).toContain('Sign up is currently closed. If you already have an account, sign in to join.');
+  });
+
+  test('still offers to accept and decline to someone signed in while sign-up is closed', async () => {
+    appStore.signupOpen = false;
+    const page = await openInvite();
+
+    expect(page.findAll('button').map((b) => b.text())).toEqual(['Accept Invitation', 'Decline']);
+    expect(page.text()).not.toContain('Sign up is currently closed.');
+  });
 
   for (const action of ['Accept Invitation', 'Decline']) {
     test(`shows the server's reason when "${action}" is refused`, async () => {

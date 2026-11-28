@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, onMounted } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useAppStore } from '@/stores/app';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import FormField from '../components/FormField.vue';
 import FormErrors from '../components/FormErrors.vue';
@@ -11,6 +12,7 @@ import { safeNextUrl } from '../../utils/redirect';
 
 const route = useRoute();
 const router = useRouter();
+const appStore = useAppStore();
 
 // app.ts sends someone here with `?session=expired` when an /api/ call finds their session has ended.
 const sessionExpired = route.query.session === 'expired';
@@ -211,7 +213,7 @@ async function passkeyLogin() {
         {{ passkeyLoading ? 'Waiting for Passkey…' : 'Sign In with a Passkey' }}
       </button>
     </div>
-    <template #footer>
+    <template v-if="appStore.signupOpen" #footer>
       <p class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
         Not a member?
         <RouterLink :to="{ name: 'signup' }" class="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400">
