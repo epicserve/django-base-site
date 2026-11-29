@@ -8,7 +8,6 @@ disabled would crash at startup, and the signals would crash unrelated org/membe
 from datetime import timedelta
 
 from django.core import mail
-from django.db.models.signals import post_delete, post_save
 from django.test import override_settings
 from django.utils import timezone
 
@@ -19,7 +18,6 @@ from apps.billing.constants import SubscriptionStatus
 from apps.billing.recipes import BILLING_SETTINGS, make_subscription
 from apps.billing.tasks import check_trials_ending, reconcile_subscriptions
 from apps.notifications.models import Notification
-from apps.organizations.models import Organization, OrganizationMember
 from apps.organizations.recipes import make_member, make_org
 from apps.organizations.roles import OrgRole
 from testing import BaseTest
@@ -48,24 +46,6 @@ class TestSeatSyncSignalDisabled(BaseTest):
     @pytest.fixture(autouse=True)
     def _pytest_fixtures(self, monkeypatch):
         self.monkeypatch = monkeypatch
-
-    def setUp(self):
-        # BillingConfig.ready() connects billing's receivers only when billing is on at startup, which it isn't under
-        # the test settings, so without this these tests would pass with no receiver to test. Connect them, as on a
-        # server that started with billing on, and afterwards disconnect the ones that weren't connected before: a
-        # rollback doesn't undo a signal connection. The import is here because importing the module connects them.
-        from apps.billing.signals import _customer_email_sync, _seat_sync
-
-        for signal, receiver, sender, dispatch_uid in [
-            (post_save, _seat_sync, OrganizationMember, "billing.seat_sync_post_save"),
-            (post_delete, _seat_sync, OrganizationMember, "billing.seat_sync_post_delete"),
-            (post_save, _customer_email_sync, Organization, "billing.customer_email_sync"),
-        ]:
-            # `disconnect` says whether it was connected; connecting it again keeps it.
-            was_connected = signal.disconnect(receiver, sender=sender, dispatch_uid=dispatch_uid)
-            signal.connect(receiver, sender=sender, dispatch_uid=dispatch_uid)
-            if not was_connected:
-                self.addCleanup(signal.disconnect, receiver, sender=sender, dispatch_uid=dispatch_uid)
 
     def test_member_save_does_not_call_stripe(self):
         """

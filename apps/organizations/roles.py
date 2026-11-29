@@ -21,6 +21,7 @@ class OrgPerm(models.TextChoices):
     MANAGE_MEMBERS = "manage_members", _("manage members and invites")
     MANAGE_TEAMS = "manage_teams", _("manage teams")
     MANAGE_BILLING = "manage_billing", _("manage billing")
+    DELETE_ORGANIZATION = "delete_organization", _("delete the organization")
 
 
 ROLE_PERMISSIONS: dict[OrgRole, frozenset[OrgPerm]] = {

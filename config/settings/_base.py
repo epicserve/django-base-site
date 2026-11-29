@@ -307,6 +307,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.billing.tasks.check_trials_ending",
         "schedule": crontab(hour=4, minute=0),  # daily 04:00 UTC
     },
+    "billing-process-stripe-cancellations": {
+        "task": "apps.billing.tasks.process_stripe_cancellations",
+        "schedule": crontab(minute="*/15"),
+    },
     "billing-reconcile-subscriptions": {
         "task": "apps.billing.tasks.reconcile_subscriptions",
         "schedule": crontab(day_of_week=1, hour=5, minute=0),  # weekly Mon 05:00 UTC

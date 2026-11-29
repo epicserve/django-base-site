@@ -143,3 +143,42 @@ class TestNonOwner:
 
         expect(page).to_have_url(f"{live_server.url}/")
         expect(page.get_by_text("Invite a Member")).to_have_count(0)
+
+
+class TestDeleteOrganization:
+    GENERAL_PATH = "/organizations/dunder-mifflin/settings/general/"
+
+    def test_an_owner_deletes_the_organization(self, page: Page, live_server, sign_in, org, user, dwight, subtests):
+        from django.core import mail
+
+        from apps.organizations.models import Organization
+
+        sign_in(user, self.GENERAL_PATH)
+        page.get_by_role("button", name="Delete Organization").click()
+        dialog = page.get_by_role("dialog")
+        confirm = dialog.get_by_role("button", name="Delete This Organization")
+        field = dialog.get_by_label("Type “delete dunder-mifflin and all its data” to Confirm")
+
+        with subtests.test("warns there's no undo and keeps the button off"):
+            expect(dialog).to_contain_text("This can't be undone")
+            expect(dialog).to_contain_text("removed and emailed")
+            expect(confirm).to_be_disabled()
+            field.fill("dunder-mifflin")
+            expect(confirm).to_be_disabled()
+
+        with subtests.test("deletes it once the phrase matches"):
+            field.fill("delete dunder-mifflin and all its data")
+            expect(confirm).to_be_enabled()
+            confirm.click()
+            expect(page.get_by_text("Organization deleted.", exact=True)).to_be_visible()
+            expect(page).to_have_url(f"{live_server.url}/")
+            assert not Organization.objects.filter(pk=org.pk).exists()
+            assert [m.to[0] for m in mail.outbox if "has been deleted" in m.subject] == [
+                "Dwight Schrute <dwight.schrute@dundermifflin.com>"
+            ]
+
+    def test_a_member_is_not_offered_it(self, page: Page, sign_in, dwight):
+        # A member can't open the General tab at all (the router sends them home), so there's no button to find.
+        sign_in(dwight, self.GENERAL_PATH)
+
+        expect(page.get_by_role("button", name="Delete Organization")).to_have_count(0)

@@ -37,6 +37,12 @@ class TestFormLabels:
             expect(page.get_by_label("Members", exact=True)).to_have_attribute("placeholder", "Add members...")
             self._expect_every_label_names_an_input(page)
 
+        with subtests.test("delete organization form"):
+            page.goto(f"{live_server.url}/organizations/{org.slug}/settings/general/")
+            page.get_by_role("button", name="Delete Organization").click()
+            expect(page.get_by_label(f"Type “delete {org.slug} and all its data” to Confirm")).to_be_visible()
+            self._expect_every_label_names_an_input(page)
+
         with subtests.test("notification preferences"):
             from apps.notifications.recipes import COMMENTS_CATEGORY
 

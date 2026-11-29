@@ -82,3 +82,29 @@ def reconcile_subscriptions() -> int:
             sync_subscription_from_stripe(sub)
             count += 1
     return count
+
+
+@shared_task
+def cancel_customer_subscriptions(cancellation_id: int) -> bool:
+    """End a deleted organization's Stripe billing; see `apps.billing.services.run_stripe_cancellation`."""
+    from apps.billing.services import run_stripe_cancellation
+
+    return run_stripe_cancellation(cancellation_id)
+
+
+@shared_task
+def process_stripe_cancellations() -> int:
+    """
+    Retry each pending Stripe cancellation that's due, and return how many finished.
+
+    The safety net for a cancellation whose task was never queued (the broker was down), failed (Stripe was down), or
+    waited while billing was off. No-ops when BILLING_ENABLED is False.
+    """
+    if not getattr(settings, "BILLING_ENABLED", False):
+        return 0
+
+    from apps.billing.models import StripeCancellation
+    from apps.billing.services import run_stripe_cancellation
+
+    due = StripeCancellation.objects.filter(completed_at__isnull=True, next_attempt_at__lte=timezone.now())
+    return sum(run_stripe_cancellation(pk) for pk in due.values_list("pk", flat=True))

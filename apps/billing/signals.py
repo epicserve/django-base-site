@@ -13,7 +13,7 @@ has no Stripe customer yet.
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete, post_save, pre_delete
 from django.dispatch import receiver
 
 from apps.organizations.models import Organization, OrganizationMember
@@ -50,3 +50,17 @@ def _customer_email_sync(sender, instance, **kwargs):
         sync_customer_email_by_id(org_id)
 
     transaction.on_commit(_run)
+
+
+@receiver(pre_delete, sender=Organization, dispatch_uid="billing.cancel_subscription_on_org_delete")
+def _cancel_subscription_on_org_delete(sender, instance, **kwargs):
+    """
+    Record that a deleted organization's Stripe customer must stop being billed.
+
+    The delete cascades to `BillingCustomer` and `Subscription`, so without this Stripe would keep charging for an
+    organization nobody can reach. It runs before the cascade, while the customer row exists, and inside the delete's
+    transaction. It runs with billing off too (see `record_stripe_cancellation`).
+    """
+    from apps.billing.services import record_stripe_cancellation
+
+    record_stripe_cancellation(instance)

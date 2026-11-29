@@ -10,7 +10,7 @@ from ninja.errors import HttpError
 from ninja.pagination import paginate
 from ninja.throttling import UserRateThrottle
 
-from apps.organizations.models import Organization, OrganizationInvite, OrganizationMember
+from apps.organizations.models import Organization, OrganizationInvite, OrganizationMember, send_deleted_emails
 from apps.organizations.permissions import require_org_perm
 from apps.organizations.roles import OrgPerm, OrgRole, can_assign_role, get_org_role, role_permissions
 from apps.organizations.schemas import (
@@ -20,6 +20,7 @@ from apps.organizations.schemas import (
     MemberPatchIn,
     OrganizationCreateIn,
     OrganizationCreateOut,
+    OrganizationDeleteIn,
     OrgSelectOut,
     PublicInviteOut,
     SetPrimaryOut,
@@ -337,6 +338,44 @@ def update_settings(request, payload: SettingsPatchIn):
     org.clean_fields(exclude=[field.name for field in Organization._meta.fields if field.name not in data])
     org.save()
     return {"billing_email": org.billing_email or ""}
+
+
+@settings_router.post("/delete/", response=SuccessOut)
+def delete_organization(request, payload: OrganizationDeleteIn):
+    org = require_org_perm(request, OrgPerm.DELETE_ORGANIZATION)
+    # The organization is the one selected in the session, so a tab left open on another one can't delete it by mistake.
+    if payload.confirmation != org.delete_confirmation_phrase:
+        raise ValidationError({"confirmation": [f"Type \u201c{org.delete_confirmation_phrase}\u201d to confirm."]})
+    name = org.name
+    with transaction.atomic():
+        # Lock it, so a second request for the same deletion finds it gone instead of failing partway.
+        locked = Organization.objects.select_for_update().filter(pk=org.pk).first()
+        if locked is None:
+            raise HttpError(404, "This organization has already been deleted.")
+        # Check the role again from rows locked the way a role change locks them (`_require_permissions_stay_held`),
+        # so an owner demoted while this request waited can't delete the organization with the permission they had.
+        roles = dict(
+            OrganizationMember.objects.select_for_update()
+            .filter(organization=locked)
+            .order_by("pk")
+            .values_list("user_id", "role")
+        )
+        if OrgPerm.DELETE_ORGANIZATION not in role_permissions(roles.get(request.user.pk)):
+            raise PermissionDenied("Your role in this organization doesn't allow this.")
+        others = list(locked.members.exclude(pk=request.user.pk))
+        locked.delete()
+        sender = request.user
+        transaction.on_commit(lambda: send_deleted_emails(name, others, sender), robust=True)
+    remove_org(request)
+    next_membership = (
+        OrganizationMember.objects.filter(user=request.user)
+        .select_related("organization")
+        .order_by("-is_primary", "pk")
+        .first()
+    )
+    if next_membership is not None:
+        save_org_data(request, next_membership.organization)
+    return {"success": True}
 
 
 # ---------------------------------------------------------------------------

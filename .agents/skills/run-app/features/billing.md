@@ -34,6 +34,7 @@ The pricing page's plan buttons depend on who's looking: "Owner-Only" (disabled)
 ## Cleanup
 
 - Delete any `Subscription` row you made; seeding doesn't touch billing.
+- Deleting an organization that had a `BillingCustomer` leaves a `StripeCancellation` row (Django admin → Stripe cancellations). With a fake customer id, it stays pending and retries; delete it once you're done.
 - Put `BILLING_ENABLED` and the Stripe settings back as they were, and restart `web` and `worker`.
 
 ## Source and Tests
@@ -41,4 +42,4 @@ The pricing page's plan buttons depend on who's looking: "Owner-Only" (disabled)
 - `frontend/js/views/PricingView.vue`, `frontend/js/components/billing/PlanCard.vue` (the plan buttons), `frontend/js/views/settings/BillingView.vue`. The API and webhook: `apps/billing/`.
 - No e2e tests: billing is off in the e2e settings.
 - pytest: `apps/billing/tests/`, `apps/base/tests/test_app_context_api.py`, `apps/billing/tests/test_roles.py`
-- Vitest: `frontend/js/components/billing/PlanCard.test.ts` (the signed-out button following `signupOpen`), `frontend/js/utils/routeGuard.test.ts`, `frontend/js/utils/orgSettings.test.ts`
+- Vitest: `frontend/js/utils/billing.test.ts` (whether the delete dialog warns of a subscription), `frontend/js/components/billing/PlanCard.test.ts` (the signed-out button following `signupOpen`), `frontend/js/utils/routeGuard.test.ts`, `frontend/js/utils/orgSettings.test.ts`

@@ -12,7 +12,7 @@ from itertools import count
 from django.utils import timezone
 
 from apps.billing.constants import SubscriptionStatus
-from apps.billing.models import BillingCustomer, Subscription
+from apps.billing.models import BillingCustomer, StripeCancellation, Subscription
 from apps.organizations.models import Organization
 
 FREE_PLAN = {
@@ -76,3 +76,12 @@ def make_subscription(
         fields["trial_end"] = timezone.now() + trial_ends_in
     fields.setdefault("stripe_subscription_id", f"sub_recipe_{next(_numbers)}")
     return Subscription.objects.create(organization=org, plan_key=plan_key, status=status, **fields)
+
+
+def make_stripe_cancellation(stripe_customer_id: str | None = None, **fields) -> StripeCancellation:
+    """Make a pending cancellation of a deleted organization's Stripe customer, due now by default."""
+    number = next(_numbers)
+    fields.setdefault("organization_id", 10_000 + number)
+    fields.setdefault("organization_name", f"Deleted Organization {number}")
+    fields.setdefault("next_attempt_at", timezone.now())
+    return StripeCancellation.objects.create(stripe_customer_id=stripe_customer_id or f"cus_deleted_{number}", **fields)

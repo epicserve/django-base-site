@@ -12,16 +12,18 @@ upsert path keeps drift from creeping in.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import logging
-from datetime import UTC
+from datetime import UTC, timedelta
 from typing import Any
 
 from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 
 from apps.billing.constants import STRIPE_API_VERSION, BillingCycle, SubscriptionStatus
-from apps.billing.models import BillingCustomer, Subscription
+from apps.billing.models import BillingCustomer, StripeCancellation, Subscription
 from apps.billing.plans import (
     Plan,
     get_plan,
@@ -190,6 +192,10 @@ def sync_subscription_from_stripe(stripe_subscription) -> Subscription | None:
         return None
     customer = BillingCustomer.objects.filter(stripe_customer_id=customer_id).first()
     if customer is None:
+        if stripe_subscription.get("status") not in ENDED_STRIPE_STATUSES and reopen_stripe_cancellation(customer_id):
+            # The customer's organization was deleted, and a subscription turned up after (a Checkout finished in
+            # another tab, a late webhook): the reopened cancellation ends it.
+            return None
         # Subscription created in Stripe Dashboard for an unknown customer; skip.
         logger.warning(
             "Stripe subscription %s for unknown customer %s; skipping.", stripe_subscription.get("id"), customer_id
@@ -319,3 +325,132 @@ def sync_customer_email_by_id(org_id: int) -> None:
 def schedule_seat_sync(org) -> None:
     """Defer a seat sync to after the current DB transaction commits."""
     transaction.on_commit(lambda: sync_seat_quantity_by_id(org.pk))
+
+
+# ---------------------------------------------------------------------------
+# Ending a deleted organization's billing
+# ---------------------------------------------------------------------------
+
+# Stripe subscription statuses that no longer bill.
+ENDED_STRIPE_STATUSES = frozenset({SubscriptionStatus.CANCELED, SubscriptionStatus.INCOMPLETE_EXPIRED})
+CANCELLATION_MAX_BACKOFF = timedelta(days=1)
+
+
+def record_stripe_cancellation(org) -> StripeCancellation | None:
+    """
+    Record that the organization's Stripe customer must stop being billed, and queue the work once the delete commits.
+
+    Called from the organization's `pre_delete` receiver, inside the delete's transaction, while the `BillingCustomer`
+    still exists: the row commits or rolls back with the delete. It's recorded with billing off too, and worked off
+    once billing is back on, so turning billing off doesn't drop it.
+    """
+    customer = BillingCustomer.objects.filter(organization_id=org.pk).first()
+    if customer is None:
+        return None
+    cancellation = StripeCancellation.objects.create(
+        stripe_customer_id=customer.stripe_customer_id,
+        organization_id=org.pk,
+        organization_name=org.name,
+        next_attempt_at=timezone.now(),
+    )
+    # Robust, so a failure here can't stop the callbacks after it, such as the emails telling members.
+    transaction.on_commit(lambda: queue_stripe_cancellation(cancellation.pk), robust=True)
+    return cancellation
+
+
+def reopen_stripe_cancellation(stripe_customer_id: str) -> bool:
+    """Reopen the cancellation of a deleted organization's customer and queue it; return whether there was one."""
+    cancellation = StripeCancellation.objects.filter(stripe_customer_id=stripe_customer_id).order_by("-pk").first()
+    if cancellation is None:
+        return False
+    StripeCancellation.objects.filter(pk=cancellation.pk).update(completed_at=None, next_attempt_at=timezone.now())
+    transaction.on_commit(lambda: queue_stripe_cancellation(cancellation.pk), robust=True)
+    return True
+
+
+def queue_stripe_cancellation(cancellation_id: int) -> None:
+    """Hand the cancellation to a worker. If that fails, it stays pending for `process_stripe_cancellations`."""
+    if not getattr(settings, "BILLING_ENABLED", False):
+        logger.warning(
+            "Billing is off, so Stripe cancellation %s waits until it's turned back on. The customer is still billed.",
+            cancellation_id,
+        )
+        return
+    from kombu.exceptions import OperationalError
+
+    from apps.billing.tasks import cancel_customer_subscriptions
+
+    try:
+        cancel_customer_subscriptions.delay(cancellation_id)
+    except OperationalError:
+        logger.exception("Couldn't queue Stripe cancellation %s; the periodic sweep will run it.", cancellation_id)
+
+
+def run_stripe_cancellation(cancellation_id: int) -> bool:
+    """
+    End the billing of a deleted organization's Stripe customer, and return whether it's done.
+
+    Expires the customer's open Checkout sessions first, so none can start a subscription, then cancels every
+    subscription that still bills, not only the one the organization's `Subscription` row knew. On a Stripe error the
+    row stays pending with a backoff, for `process_stripe_cancellations` to try again; it never gives up.
+    """
+    if not getattr(settings, "BILLING_ENABLED", False):
+        return False
+    stripe = _stripe()
+    with transaction.atomic():
+        # Skip a row another worker holds, so the sweep and the queued task don't both call Stripe for it.
+        cancellation = (
+            StripeCancellation.objects.select_for_update(skip_locked=True)
+            .filter(pk=cancellation_id, completed_at__isnull=True)
+            .first()
+        )
+        if cancellation is None:
+            return False
+        cancellation.attempts += 1
+        try:
+            _end_customer_billing(stripe, cancellation.stripe_customer_id)
+        except stripe.StripeError as exc:
+            backoff = timedelta(minutes=2 ** min(cancellation.attempts, 11))
+            cancellation.next_attempt_at = timezone.now() + min(backoff, CANCELLATION_MAX_BACKOFF)
+            cancellation.last_error = str(exc)[:1000]
+            cancellation.save(update_fields=["attempts", "next_attempt_at", "last_error", "modified"])
+            logger.warning(
+                "Stripe cancellation %s for customer %s failed (attempt %s); retrying at %s.",
+                cancellation.pk,
+                cancellation.stripe_customer_id,
+                cancellation.attempts,
+                cancellation.next_attempt_at,
+            )
+            return False
+        cancellation.completed_at = timezone.now()
+        cancellation.last_error = ""
+        cancellation.save(update_fields=["attempts", "completed_at", "last_error", "modified"])
+    return True
+
+
+def _end_customer_billing(stripe, customer_id: str) -> None:
+    session_error = None
+    try:
+        for session in stripe.checkout.Session.list(customer=customer_id, status="open", limit=100).auto_paging_iter():
+            # It may have completed or expired since the list. A completed one's subscription is canceled below.
+            with contextlib.suppress(stripe.InvalidRequestError):
+                stripe.checkout.Session.expire(session["id"])
+    except stripe.StripeError as exc:
+        # Don't let it hold up the subscriptions, which are what bill; raise it after, so the row stays pending.
+        session_error = exc
+    try:
+        for subscription in stripe.Subscription.list(customer=customer_id, status="all", limit=100).auto_paging_iter():
+            if subscription.get("status") in ENDED_STRIPE_STATUSES:
+                continue
+            try:
+                stripe.Subscription.cancel(subscription["id"])
+            except stripe.InvalidRequestError as exc:
+                if getattr(exc, "code", None) != "resource_missing":
+                    raise
+    except stripe.InvalidRequestError as exc:
+        # Stripe has no such customer (it was deleted there), so nothing bills it.
+        if getattr(exc, "code", None) != "resource_missing":
+            raise
+        return
+    if session_error is not None:
+        raise session_error
