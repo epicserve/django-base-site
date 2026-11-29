@@ -2,6 +2,8 @@ import json
 
 from django.core import mail
 
+import pytest
+
 from apps.accounts.recipes import make_user
 from apps.organizations.models import Organization, OrganizationInvite, OrganizationMember
 from apps.organizations.recipes import make_invite, make_member, make_org
@@ -27,6 +29,10 @@ class TestDeleteOrganization(BaseTest):
         make_invite(cls.org, cls.michael, email="jim@example.com")
         cls.sabre = make_org(name="Sabre", slug="sabre")
         make_member(cls.sabre, cls.michael, role=OrgRole.OWNER)
+
+    @pytest.fixture(autouse=True)
+    def _pytest_fixtures(self, monkeypatch):
+        self.monkeypatch = monkeypatch
 
     def _delete(self, confirmation=PHRASE):
         return self.client.post(URL, data=json.dumps({"confirmation": confirmation}), content_type="application/json")
@@ -96,6 +102,30 @@ class TestDeleteOrganization(BaseTest):
                 assert Organization.objects.filter(pk=self.org.pk).exists()
         assert mail.outbox == []
 
+    def test_an_owner_demoted_while_the_request_waited_cannot_delete_it(self):
+        """
+        The permission is checked again from the locked membership rows, after the organization's lock.
+
+        Another owner's demotion can commit between the first check and the lock; this stands in for that by
+        demoting Michael right after the first check passes.
+        """
+        from apps.organizations import api
+
+        first_check = api.require_org_perm
+
+        def check_then_demote(request, perm):
+            org = first_check(request, perm)
+            OrganizationMember.objects.filter(organization=org, user=self.michael).update(role=OrgRole.MEMBER)
+            return org
+
+        self.sign_in(self.michael, self.org)
+        self.monkeypatch.setattr(api, "require_org_perm", check_then_demote)
+
+        response = self._delete()
+
+        assert response.status_code == 403
+        assert Organization.objects.filter(pk=self.org.pk).exists()
+
     def test_a_member_cannot_delete_it(self):
         self.sign_in(self.dwight, self.org)
 
@@ -145,3 +175,8 @@ class TestAnotherMembersSessionAfterTheDelete(BaseTest):
         assert response.status_code == 200
         assert response.json()["org"] is None
         assert response.json()["organizations"] == []
+        # Dropped from the session too, not only from the response, with the counts it keeps brought up to date.
+        session = self.client.session
+        assert "organization_data" not in session
+        assert session["org_member_count"] == "0"
+        assert session["org_owner_count"] == "0"

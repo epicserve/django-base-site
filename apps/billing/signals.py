@@ -55,29 +55,12 @@ def _customer_email_sync(sender, instance, **kwargs):
 @receiver(pre_delete, sender=Organization, dispatch_uid="billing.cancel_subscription_on_org_delete")
 def _cancel_subscription_on_org_delete(sender, instance, **kwargs):
     """
-    Cancel the organization's Stripe subscription when it's deleted.
+    Record that a deleted organization's Stripe customer must stop being billed.
 
-    The delete cascades to the local Subscription row, so without this Stripe would keep charging for an organization
-    nobody can reach. This runs before the cascade, while the row still holds the Stripe id; the cancel itself is a
-    Celery task, queued once the delete commits, that retries if Stripe is down.
+    The delete cascades to `BillingCustomer` and `Subscription`, so without this Stripe would keep charging for an
+    organization nobody can reach. It runs before the cascade, while the customer row exists, and inside the delete's
+    transaction. It runs with billing off too (see `record_stripe_cancellation`).
     """
-    if not getattr(settings, "BILLING_ENABLED", False):
-        return
-    from apps.billing.constants import SubscriptionStatus
-    from apps.billing.models import Subscription
+    from apps.billing.services import record_stripe_cancellation
 
-    stripe_ids = list(
-        Subscription.objects.filter(organization_id=instance.pk)
-        .exclude(status__in=[SubscriptionStatus.CANCELED, SubscriptionStatus.INCOMPLETE_EXPIRED])
-        .values_list("stripe_subscription_id", flat=True)
-    )
-    if not stripe_ids:
-        return
-
-    def _run():
-        from apps.billing.tasks import cancel_stripe_subscription
-
-        for stripe_id in stripe_ids:
-            cancel_stripe_subscription.delay(stripe_id)
-
-    transaction.on_commit(_run)
+    record_stripe_cancellation(instance)

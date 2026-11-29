@@ -84,28 +84,27 @@ def reconcile_subscriptions() -> int:
     return count
 
 
-@shared_task(bind=True, max_retries=8)
-def cancel_stripe_subscription(self, stripe_subscription_id: str) -> None:
-    """
-    Cancel a Stripe subscription right away, for an organization that was deleted.
+@shared_task
+def cancel_customer_subscriptions(cancellation_id: int) -> bool:
+    """End a deleted organization's Stripe billing; see `apps.billing.services.run_stripe_cancellation`."""
+    from apps.billing.services import run_stripe_cancellation
 
-    Queued by the `pre_delete` receiver in `apps.billing.signals`. A subscription Stripe doesn't know or has already
-    canceled is done; any other Stripe error retries with backoff, so a Stripe outage doesn't leave it billing.
+    return run_stripe_cancellation(cancellation_id)
+
+
+@shared_task
+def process_stripe_cancellations() -> int:
+    """
+    Retry each pending Stripe cancellation that's due, and return how many finished.
+
+    The safety net for a cancellation whose task was never queued (the broker was down), failed (Stripe was down), or
+    waited while billing was off. No-ops when BILLING_ENABLED is False.
     """
     if not getattr(settings, "BILLING_ENABLED", False):
-        return
+        return 0
 
-    import stripe
+    from apps.billing.models import StripeCancellation
+    from apps.billing.services import run_stripe_cancellation
 
-    from apps.billing.services import _stripe
-
-    client = _stripe()
-    try:
-        client.Subscription.cancel(stripe_subscription_id)
-    except stripe.InvalidRequestError as exc:
-        # `resource_missing`: Stripe has no such subscription (or it was already canceled and removed).
-        if getattr(exc, "code", None) == "resource_missing":
-            return
-        raise self.retry(exc=exc, countdown=min(2**self.request.retries * 30, 3600)) from exc
-    except stripe.StripeError as exc:
-        raise self.retry(exc=exc, countdown=min(2**self.request.retries * 30, 3600)) from exc
+    due = StripeCancellation.objects.filter(completed_at__isnull=True, next_attempt_at__lte=timezone.now())
+    return sum(run_stripe_cancellation(pk) for pk in due.values_list("pk", flat=True))

@@ -12,6 +12,7 @@ Off by default. Set `BILLING_ENABLED=true` in your `.env` to turn it on. While o
 * **Webhook** at `/webhooks/stripe/` with HMAC signature verification. `WebhookEvent` rows dedupe Stripe retries.
 * **Per-seat sync** — adding or removing an org member updates the Stripe subscription's quantity via a `transaction.on_commit` hook on `OrganizationMember`.
 * **Trial reminders + drift recovery** run as Celery beat tasks (`apps/billing/tasks.py`).
+* **Deleting an organization** ends its Stripe billing. The delete records a `StripeCancellation` for the organization's Stripe customer in the same transaction; a Celery task expires the customer's open Checkout sessions and cancels every subscription Stripe still bills it for, and a beat task (`process_stripe_cancellations`, every 15 minutes) retries until Stripe confirms. A cancellation recorded while billing is off waits until it's back on. Pending ones are listed in the Django admin under **Stripe cancellations**.
 * **Feature gating** — `appStore.hasFeature('teams')` in the SPA; `org_has_feature(org, 'teams')` and `@requires_feature('teams')` in Python.
 
 ## Local setup

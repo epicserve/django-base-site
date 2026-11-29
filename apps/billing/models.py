@@ -98,3 +98,28 @@ class WebhookEvent(TimeStampModelMixin):
     def __str__(self):
         """Return a string representation of the webhook event."""
         return f"{self.event_type} ({self.stripe_event_id})"
+
+
+class StripeCancellation(TimeStampModelMixin):
+    """
+    A deleted organization's Stripe customer, whose subscriptions and open Checkout sessions still have to be ended.
+
+    Deleting an organization deletes its `BillingCustomer` and `Subscription`, so this row, written in the same
+    transaction, is what's left to say Stripe must stop billing. It has no foreign key to the organization, which is
+    gone. `apps.billing.services.run_stripe_cancellation` works it off and `process_stripe_cancellations` retries it
+    until Stripe confirms, however long Stripe is down or billing is turned off. A subscription that shows up for the
+    customer afterwards (a Checkout finished in another tab, a late webhook) opens it again.
+    """
+
+    stripe_customer_id = models.CharField(max_length=64, db_index=True)
+    organization_id = models.PositiveBigIntegerField(help_text="The deleted organization's id, for the record.")
+    organization_name = models.CharField(max_length=75, help_text="The deleted organization's name, for the record.")
+    attempts = models.PositiveIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(db_index=True)
+    last_error = models.TextField(blank=True, help_text="Truncated message from the most recent failed attempt.")
+    completed_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    def __str__(self):
+        """Return a string representation of the cancellation."""
+        state = "done" if self.completed_at else "pending"
+        return f"{self.organization_name} ({self.stripe_customer_id}, {state})"

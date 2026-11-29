@@ -9,12 +9,15 @@ class BillingConfig(AppConfig):
     verbose_name = "Billing"
 
     def ready(self):
+        # Import for the side effect of connecting @receiver-decorated handlers. They're connected with billing off
+        # too, and each checks BILLING_ENABLED when it runs: deleting an organization has to record its Stripe
+        # customer's cancellation even while billing is off, and a test can turn billing on without connecting them.
+        from apps.billing import signals  # noqa: F401
+
         if not getattr(settings, "BILLING_ENABLED", False):
             return
         self._validate_settings()
         self._configure_stripe()
-        # Import for the side effect of connecting @receiver-decorated handlers.
-        from apps.billing import signals  # noqa: F401
 
     @staticmethod
     def _validate_settings():

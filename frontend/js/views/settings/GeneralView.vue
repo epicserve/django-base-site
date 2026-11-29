@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import DeleteOrganizationModal from '@/components/DeleteOrganizationModal.vue';
 import { showToast } from '@/composables/useToast';
 import { useAppStore } from '@/stores/app';
+import { hasLiveSubscription } from '@/utils/billing';
 
 const appStore = useAppStore();
 const router = useRouter();
 const deleteOpen = ref(false);
+const hasSubscription = computed(() => hasLiveSubscription(appStore.billing));
 
 async function onDeleted() {
   deleteOpen.value = false;
@@ -51,7 +53,7 @@ async function onDeleted() {
         :open="deleteOpen"
         :org-name="appStore.org.name"
         :org-slug="appStore.org.slug"
-        :has-subscription="appStore.billing.enabled && appStore.billing.plan !== null"
+        :has-subscription="hasSubscription"
         @close="deleteOpen = false"
         @deleted="onDeleted"
       />

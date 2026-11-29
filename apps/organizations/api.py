@@ -352,10 +352,20 @@ def delete_organization(request, payload: OrganizationDeleteIn):
         locked = Organization.objects.select_for_update().filter(pk=org.pk).first()
         if locked is None:
             raise HttpError(404, "This organization has already been deleted.")
+        # Check the role again from rows locked the way a role change locks them (`_require_permissions_stay_held`),
+        # so an owner demoted while this request waited can't delete the organization with the permission they had.
+        roles = dict(
+            OrganizationMember.objects.select_for_update()
+            .filter(organization=locked)
+            .order_by("pk")
+            .values_list("user_id", "role")
+        )
+        if OrgPerm.DELETE_ORGANIZATION not in role_permissions(roles.get(request.user.pk)):
+            raise PermissionDenied("Your role in this organization doesn't allow this.")
         others = list(locked.members.exclude(pk=request.user.pk))
         locked.delete()
         sender = request.user
-        transaction.on_commit(lambda: send_deleted_emails(name, others, sender))
+        transaction.on_commit(lambda: send_deleted_emails(name, others, sender), robust=True)
     remove_org(request)
     next_membership = (
         OrganizationMember.objects.filter(user=request.user)
