@@ -82,3 +82,30 @@ def reconcile_subscriptions() -> int:
             sync_subscription_from_stripe(sub)
             count += 1
     return count
+
+
+@shared_task(bind=True, max_retries=8)
+def cancel_stripe_subscription(self, stripe_subscription_id: str) -> None:
+    """
+    Cancel a Stripe subscription right away, for an organization that was deleted.
+
+    Queued by the `pre_delete` receiver in `apps.billing.signals`. A subscription Stripe doesn't know or has already
+    canceled is done; any other Stripe error retries with backoff, so a Stripe outage doesn't leave it billing.
+    """
+    if not getattr(settings, "BILLING_ENABLED", False):
+        return
+
+    import stripe
+
+    from apps.billing.services import _stripe
+
+    client = _stripe()
+    try:
+        client.Subscription.cancel(stripe_subscription_id)
+    except stripe.InvalidRequestError as exc:
+        # `resource_missing`: Stripe has no such subscription (or it was already canceled and removed).
+        if getattr(exc, "code", None) == "resource_missing":
+            return
+        raise self.retry(exc=exc, countdown=min(2**self.request.retries * 30, 3600)) from exc
+    except stripe.StripeError as exc:
+        raise self.retry(exc=exc, countdown=min(2**self.request.retries * 30, 3600)) from exc

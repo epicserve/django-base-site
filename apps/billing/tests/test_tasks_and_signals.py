@@ -8,7 +8,7 @@ disabled would crash at startup, and the signals would crash unrelated org/membe
 from datetime import timedelta
 
 from django.core import mail
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete, post_save, pre_delete
 from django.test import override_settings
 from django.utils import timezone
 
@@ -200,3 +200,110 @@ class TestCheckTrialsEnding(BaseTest):
             "Acme Owner <owner@acme.example>",
             "Globex Owner <owner@globex.example>",
         ]
+
+
+@override_settings(**BILLING_SETTINGS)
+class TestCancelSubscriptionWhenOrganizationIsDeleted(BaseTest):
+    @classmethod
+    def setUpTestData(cls):
+        cls.acme = _org_with_owner("Acme")
+
+    @pytest.fixture(autouse=True)
+    def _pytest_fixtures(self, monkeypatch):
+        self.monkeypatch = monkeypatch
+
+    def setUp(self):
+        # Billing's receivers are connected only when billing is on at startup, which it isn't under the test settings
+        # (see TestSeatSyncSignalDisabled), and a rollback doesn't undo a connection.
+        from apps.billing.signals import _cancel_subscription_on_org_delete
+
+        was_connected = pre_delete.disconnect(
+            _cancel_subscription_on_org_delete,
+            sender=Organization,
+            dispatch_uid="billing.cancel_subscription_on_org_delete",
+        )
+        pre_delete.connect(
+            _cancel_subscription_on_org_delete,
+            sender=Organization,
+            dispatch_uid="billing.cancel_subscription_on_org_delete",
+        )
+        if not was_connected:
+            self.addCleanup(
+                pre_delete.disconnect,
+                _cancel_subscription_on_org_delete,
+                sender=Organization,
+                dispatch_uid="billing.cancel_subscription_on_org_delete",
+            )
+        self.canceled = []
+        self.monkeypatch.setattr("apps.billing.tasks.cancel_stripe_subscription.delay", self.canceled.append)
+
+    def test_an_active_subscription_is_canceled_once_the_delete_commits(self):
+        make_subscription(self.acme, status=SubscriptionStatus.ACTIVE, stripe_subscription_id="sub_active")
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.acme.delete()
+
+        assert self.canceled == ["sub_active"]
+
+    def test_nothing_is_canceled_for_an_organization_without_a_live_subscription(self):
+        ended = _org_with_owner("Ended")
+        make_subscription(ended, status=SubscriptionStatus.CANCELED, stripe_subscription_id="sub_ended")
+
+        with self.captureOnCommitCallbacks(execute=True):
+            ended.delete()
+            self.acme.delete()
+
+        assert self.canceled == []
+
+    @override_settings(BILLING_ENABLED=False)
+    def test_nothing_is_canceled_when_billing_is_off(self):
+        make_subscription(self.acme, status=SubscriptionStatus.ACTIVE, stripe_subscription_id="sub_active")
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.acme.delete()
+
+        assert self.canceled == []
+
+
+class TestCancelStripeSubscriptionTask:
+    @pytest.fixture(autouse=True)
+    def _stripe(self, monkeypatch, settings):
+        import stripe
+
+        for name, value in BILLING_SETTINGS.items():
+            setattr(settings, name, value)
+
+        self.stripe = stripe
+        self.cancel_calls = []
+        monkeypatch.setattr("stripe.Subscription.cancel", self.cancel_calls.append)
+        self.monkeypatch = monkeypatch
+
+    def test_cancels_the_subscription_in_stripe(self):
+        from apps.billing.tasks import cancel_stripe_subscription
+
+        cancel_stripe_subscription("sub_123")
+
+        assert self.cancel_calls == ["sub_123"]
+
+    def test_a_subscription_stripe_does_not_have_is_done(self):
+        from apps.billing.tasks import cancel_stripe_subscription
+
+        def missing(_id):
+            raise self.stripe.InvalidRequestError("No such subscription", "id", code="resource_missing")
+
+        self.monkeypatch.setattr("stripe.Subscription.cancel", missing)
+
+        cancel_stripe_subscription("sub_gone")
+
+    def test_another_stripe_error_retries(self):
+        from celery.exceptions import Retry
+
+        from apps.billing.tasks import cancel_stripe_subscription
+
+        def down(_id):
+            raise self.stripe.APIConnectionError("Stripe is down")
+
+        self.monkeypatch.setattr("stripe.Subscription.cancel", down)
+
+        with pytest.raises(Retry):
+            cancel_stripe_subscription.apply(args=["sub_123"], throw=True)

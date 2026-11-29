@@ -1,0 +1,3 @@
+{% extends 'emails/base_email.txt' %}{% block content %}Hi {{ user.first_name }},
+
+{{ deleted_by.get_full_name|default:deleted_by.email }} deleted the {{ organization_name }} organization. It and all of its data have been permanently deleted, and you’re no longer a member.{% endblock content %}

@@ -397,6 +397,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/organization-settings/delete/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete Organization */
+        post: operations["apps_organizations_api_delete_organization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/organization-settings/update_settings/": {
         parameters: {
             query?: never;
@@ -984,7 +1001,7 @@ export interface components {
          * OrgPerm
          * @enum {string}
          */
-        OrgPerm: "manage_settings" | "manage_members" | "manage_teams" | "manage_billing";
+        OrgPerm: "manage_settings" | "manage_members" | "manage_teams" | "manage_billing" | "delete_organization";
         /**
          * OrgRole
          * @enum {string}
@@ -1050,6 +1067,11 @@ export interface components {
             name: string;
             /** Slug */
             slug: string;
+        };
+        /** OrganizationDeleteIn */
+        OrganizationDeleteIn: {
+            /** Confirmation */
+            confirmation: string;
         };
         /** PagedInviteOut */
         PagedInviteOut: {
@@ -2090,6 +2112,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+        };
+    };
+    apps_organizations_api_delete_organization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessOut"];
                 };
             };
         };

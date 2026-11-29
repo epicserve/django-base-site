@@ -12,7 +12,7 @@ from apps.billing.access import org_billing_summary
 from apps.notifications.services import notify
 from apps.organizations.models import Organization, OrganizationMember
 from apps.organizations.roles import get_org_role, role_permissions
-from apps.organizations.session import get_member_count, get_owner_count
+from apps.organizations.session import get_member_count, get_owner_count, remove_org
 from common.email import send_email
 from common.permissions import require_superuser
 from common.timezones import get_timezone_label
@@ -65,12 +65,16 @@ def app_context(request):
     org_instance = None
     if org_ctx and org_ctx.pk:
         org_instance = org_ctx.instance
+        if org_instance is None:
+            # The organization was deleted (by another member) since this session selected it.
+            remove_org(request)
+    if org_instance is not None:
         # From the database, not the session, so a role change shows up on the next page load.
         role = get_org_role(user, org_instance)
         org_data = {
-            "id": org_ctx.id,
-            "name": org_ctx.name,
-            "slug": org_ctx.slug,
+            "id": org_instance.pk,
+            "name": org_instance.name,
+            "slug": org_instance.slug,
             "role": role,
             "permissions": role_permissions(role),
         }

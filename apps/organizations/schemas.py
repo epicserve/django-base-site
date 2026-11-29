@@ -136,3 +136,10 @@ class SettingsPatchIn(Schema):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     billing_email: str | None = None
+
+
+class OrganizationDeleteIn(Schema):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    # What the owner typed to confirm: `delete_confirmation_phrase(org)` in apps/organizations/models.py.
+    confirmation: str

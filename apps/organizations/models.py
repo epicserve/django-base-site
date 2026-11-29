@@ -41,6 +41,11 @@ class Organization(TimeStampModelMixin):
         if get_user_model().objects.filter(username=self.slug).exists() is True:
             raise ValidationError({"slug": [_("Account name is already taken.")]})
 
+    @property
+    def delete_confirmation_phrase(self) -> str:
+        """What an owner types to delete the organization, so there's no doubt that it and its data go."""
+        return f"delete {self.slug} and all its data"
+
     def is_member(self, user):
         return OrganizationMember.objects.filter(organization=self, user=user).exists()
 
@@ -52,6 +57,25 @@ class Organization(TimeStampModelMixin):
         """Return the members whose role grants the permission, e.g. who gets billing emails."""
         return get_user_model().objects.filter(
             pk__in=self.organizationmember_set.filter(role__in=roles_with_perm(perm)).values_list("user_id", flat=True)
+        )
+
+
+def send_deleted_emails(organization_name: str, members, sending_user) -> None:
+    """
+    Tell each member the organization was deleted, in an email of their own so nobody sees another's address.
+
+    Call it after the organization is gone, with the members and name captured before: it reads nothing from the
+    database about the organization.
+    """
+    for user in members:
+        if not user.email:
+            continue
+        send_email(
+            sending_user=sending_user,
+            recipients=[user],
+            subject=f"The {organization_name} organization has been deleted",
+            base_template_name="organizations/emails/deleted",
+            context={"user": user, "organization_name": organization_name, "deleted_by": sending_user},
         )
 
 
