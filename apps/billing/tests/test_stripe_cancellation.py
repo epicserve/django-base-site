@@ -204,6 +204,22 @@ class TestRunStripeCancellation(BaseTest):
         wait = self.cancellation.next_attempt_at - timezone.now()
         assert CANCELLATION_MAX_BACKOFF - timedelta(minutes=1) < wait <= CANCELLATION_MAX_BACKOFF
 
+    def test_a_failing_checkout_step_still_cancels_the_subscriptions_and_stays_pending(self):
+        fake = self._use(FakeStripe(subscriptions=[("sub_active", "active")]))
+
+        def sessions_down(**kwargs):
+            fake.calls.append(("list_sessions", kwargs["customer"]))
+            raise stripe.APIConnectionError("Checkout is down")
+
+        fake.checkout.Session.list = sessions_down
+
+        assert run_stripe_cancellation(self.cancellation.pk) is False
+
+        assert ("cancel", "sub_active") in fake.calls
+        self.cancellation.refresh_from_db()
+        assert self.cancellation.completed_at is None
+        assert "Checkout is down" in self.cancellation.last_error
+
     def test_a_customer_stripe_no_longer_has_is_done(self):
         missing = stripe.InvalidRequestError("No such customer", "customer", code="resource_missing")
         self._use(FakeStripe(error=missing))

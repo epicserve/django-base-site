@@ -429,11 +429,16 @@ def run_stripe_cancellation(cancellation_id: int) -> bool:
 
 
 def _end_customer_billing(stripe, customer_id: str) -> None:
+    session_error = None
     try:
         for session in stripe.checkout.Session.list(customer=customer_id, status="open", limit=100).auto_paging_iter():
             # It may have completed or expired since the list. A completed one's subscription is canceled below.
             with contextlib.suppress(stripe.InvalidRequestError):
                 stripe.checkout.Session.expire(session["id"])
+    except stripe.StripeError as exc:
+        # Don't let it hold up the subscriptions, which are what bill; raise it after, so the row stays pending.
+        session_error = exc
+    try:
         for subscription in stripe.Subscription.list(customer=customer_id, status="all", limit=100).auto_paging_iter():
             if subscription.get("status") in ENDED_STRIPE_STATUSES:
                 continue
@@ -446,3 +451,6 @@ def _end_customer_billing(stripe, customer_id: str) -> None:
         # Stripe has no such customer (it was deleted there), so nothing bills it.
         if getattr(exc, "code", None) != "resource_missing":
             raise
+        return
+    if session_error is not None:
+        raise session_error
