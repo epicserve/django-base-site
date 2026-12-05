@@ -13,10 +13,10 @@
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "openapi-typescript": "7.13.0",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "typescript": "6.0.3",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "vue-tsc": "3.3.14"
   },
