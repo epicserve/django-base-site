@@ -154,8 +154,8 @@ class TestErrorReports(BaseTest):
         assert event["request"]["url"] == "http://testserver/out-of-paper/"
         assert event["request"]["headers"]["Cookie"] == "[Filtered]"
         assert "user" not in event
-        # Sentry empties the body and notes in `_meta` that its configuration removed it.
-        assert event["request"]["data"] == ""
+        # With `http_bodies` empty, Sentry leaves the body out of the event altogether.
+        assert "data" not in event["request"]
         for personal in [
             session_key,
             "203.0.113.7",

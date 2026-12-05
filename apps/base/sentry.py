@@ -16,9 +16,20 @@ def init_sentry() -> None:
         environment=settings.INSTANCE,
         integrations=[DjangoIntegration(), CeleryIntegration()],
         # Request bodies hold what people type, such as the email addresses they invite, and so do local variables once
-        # a view has read it: Sentry filters only names like password, token and key. Without `data_collection` (or the
-        # older `send_default_pii`), Sentry already leaves out who the user is, their IP address, and cookies.
+        # a view has read it: Sentry filters only names like password, token and key. Since sentry-sdk 3, Sentry also
+        # sends, unless `data_collection` turns it off: who the user is (id, email, username, IP address), the
+        # parameters of SQL queries (a session key, an email address), Celery task arguments (every email's recipients
+        # and text go through one), and cookies and headers whose names don't look secret, X-Forwarded-For included.
         # apps/base/tests/test_sentry.py checks all of that.
+        data_collection={
+            "user_info": False,
+            "stack_frame_variables": False,
+            "http_bodies": [],
+            "database_query_data": False,
+            "queues": False,
+            "cookies": {"mode": "off"},
+            "http_headers": {"request": {"mode": "denylist", "terms": ["forwarded", "x-real-ip"]}},
+        },
+        # A second guard on request bodies, in case `http_bodies` changes meaning.
         max_request_body_size="never",
-        include_local_variables=False,
     )
