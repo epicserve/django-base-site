@@ -49,6 +49,25 @@ def org(user):
 
 
 @pytest.fixture()
+def api_idle(page):
+    """
+    Return a function that waits until every `api` call the page has made has settled.
+
+    It returns at once if none is on its way: there's no fixed wait, unlike `networkidle`.
+
+    Call it before a test changes server state behind the page's back (ends the session, changes a row the page shows):
+    a call still on its way would meet that change. It can't know about a call the page hasn't made yet, so first
+    `expect` something the page shows once it has made them. `frontend/js/utils/api.ts` keeps the count on
+    `<html data-api-pending>`, so it works only on a page of the SPA.
+    """
+
+    def _api_idle():
+        page.wait_for_function("() => document.documentElement.dataset.apiPending === '0'")
+
+    return _api_idle
+
+
+@pytest.fixture()
 def phone(page):
     """Make the window as wide as a small phone, narrower than a table of names, emails and buttons."""
     page.set_viewport_size({"width": 375, "height": 800})
