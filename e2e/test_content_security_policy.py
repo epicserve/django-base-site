@@ -33,9 +33,28 @@ def violations(page: Page) -> list[str]:
     return found
 
 
+# True once the page has asked for everything it shows: the SPA has mounted the page for this path (App.vue sets
+# `data-page`), no `api` call is on its way (`frontend/js/utils/api.ts` keeps `data-api-pending`), every image has
+# loaded or been blocked, and the fonts its text uses have loaded. Reading `offsetHeight` lays the page out first, which
+# is when the browser asks for those fonts. The admin isn't the SPA, so only the last two apply there.
+PAGE_SETTLED = """
+() => {
+  const root = document.documentElement;
+  const spa = 'apiPending' in root.dataset;
+  if (spa && (root.dataset.page !== location.pathname || root.dataset.apiPending !== '0')) return false;
+  void document.body.offsetHeight;
+  return [...document.images].every((image) => image.complete) && document.fonts.status === 'loaded';
+}
+"""
+
+
+def _settle(page: Page):
+    page.wait_for_function(PAGE_SETTLED)
+
+
 def _visit(page: Page, url: str):
     page.goto(url)
-    page.wait_for_load_state("networkidle")
+    _settle(page)
 
 
 class TestNoPageBreaksThePolicy:
@@ -47,7 +66,7 @@ class TestNoPageBreaksThePolicy:
 
     def test_signed_in_pages(self, page: Page, live_server, sign_in, user, org, violations):
         sign_in(user, "/")
-        page.wait_for_load_state("networkidle")
+        _settle(page)
 
         for path in [
             "/notifications/",

@@ -222,12 +222,17 @@ class TestPasskeyPrompt:
         page.route(f"{live_server.url}/", hold_page_load_after_sign_in)
         page.on("response", lambda response: response.url.endswith("/auth/login") and state.update(signed_in=True))
 
-        page.goto(f"{live_server.url}/accounts/login/")
+        with page.expect_request(re.compile(r".*/_allauth/browser/v1/auth/webauthn/login$")):
+            page.goto(f"{live_server.url}/accounts/login/")
+        # Every other call the page made has settled, so the held options request is the only one on its way.
+        page.wait_for_function("() => document.documentElement.dataset.apiPending === '1'")
         page.get_by_placeholder("Email").fill("michael.scott@dundermifflin.com")
         page.get_by_placeholder("Password").fill("dundermifflin")
         page.get_by_role("button", name="Sign In", exact=True).click()
-        # Time for a sign-in that doesn't wait for the options response to finish.
-        page.wait_for_timeout(1000)
+        expect(page.get_by_role("button", name="Signing In...")).to_be_visible()
+        # The sign-in has started, and it waits for the options response rather than sending its own request, which
+        # would have raised the count to 2. A sign-in that sent it calls `api` as it starts, before the button changes.
+        assert page.evaluate("() => document.documentElement.dataset.apiPending") == "1"
 
         state["released"] = True
         for route, response in held_options:

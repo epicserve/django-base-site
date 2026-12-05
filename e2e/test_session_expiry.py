@@ -17,11 +17,14 @@ def _sign_in(page: Page):
 
 
 class TestWhenTheSessionEnds:
-    def test_the_next_api_call_sends_you_to_sign_in_and_back(self, page: Page, live_server, sign_in, user):
+    def test_the_next_api_call_sends_you_to_sign_in_and_back(self, page: Page, live_server, sign_in, user, api_idle):
         from django.contrib.sessions.models import Session
 
         sign_in(user, "/notifications/")
         expect(page.get_by_role("button", name=re.compile(r"^Notifications"))).to_be_visible()
+        # The page loads its notifications and unread count as it opens. One still on its way when the session ends
+        # would send the page to sign in by itself, maybe while `evaluate` below runs, which then fails.
+        api_idle()
 
         Session.objects.all().delete()
         # Coming back to the tab refreshes the unread count, which calls the API.

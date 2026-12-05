@@ -114,8 +114,40 @@ type StrictClient = Omit<Client<Paths>, 'GET' | 'PUT' | 'POST' | 'DELETE' | 'PAT
   PATCH: StrictMethod<'patch'>;
 };
 
-export const api = createClient<Paths>() as StrictClient;
-api.use(csrfAndErrors);
+let pendingCalls = 0;
+
+function setPendingCalls(count: number) {
+  pendingCalls = count;
+  document.documentElement.dataset.apiPending = String(count);
+}
+
+/**
+ * Count `call` on `<html data-api-pending>` until it settles: after its response has gone through `csrfAndErrors`, so a
+ * 401 has already sent the browser to sign in, and a failed call counts as settled too. The e2e tests' `api_idle`
+ * fixture waits for it to read 0 before changing server state behind the page's back.
+ */
+function track<Result>(call: Promise<Result>): Promise<Result> {
+  setPendingCalls(pendingCalls + 1);
+  return call.finally(() => setPendingCalls(pendingCalls - 1));
+}
+
+function tracked<Call extends (...args: never[]) => Promise<unknown>>(call: Call): Call {
+  return ((...args: Parameters<Call>) => track(call(...args))) as Call;
+}
+
+setPendingCalls(0);
+
+const client = createClient<Paths>();
+client.use(csrfAndErrors);
+
+export const api = {
+  ...client,
+  GET: tracked(client.GET),
+  PUT: tracked(client.PUT),
+  POST: tracked(client.POST),
+  DELETE: tracked(client.DELETE),
+  PATCH: tracked(client.PATCH),
+} as StrictClient;
 
 /**
  * Resolve an `api` call to its response body: the parsed JSON, or `undefined` for a response with no body (204).

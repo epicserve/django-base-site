@@ -8,6 +8,15 @@ VIEWPORT = {"width": 1280, "height": 300}
 
 ROUTER_PUSH = "path => document.querySelector('#app').__vue_app__.config.globalProperties.$router.push(path)"
 
+# Returns once the router has scrolled for the navigation, if it does. It applies its scroll behavior in promise
+# callbacks queued as `push()` resolves (vue-router's `handleScroll`), and they all run before the next frame.
+ROUTER_PUSH_AND_SCROLL = """
+async path => {
+  await document.querySelector('#app').__vue_app__.config.globalProperties.$router.push(path);
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+}
+"""
+
 
 class TestScrollOnNavigation:
     @pytest.fixture(autouse=True)
@@ -84,8 +93,7 @@ class TestScrollOnNavigation:
         # A change to the query alone, like a filter or a page of results, keeps the same page on screen.
         self._scroll_to(page, 300)
 
-        page.evaluate(ROUTER_PUSH, "/?tab=teams")
+        page.evaluate(ROUTER_PUSH_AND_SCROLL, "/?tab=teams")
 
-        page.wait_for_url(f"{live_server.url}/?tab=teams")
-        page.wait_for_timeout(500)
+        assert page.url == f"{live_server.url}/?tab=teams"
         assert self._scroll_y(page) == 300
