@@ -22,6 +22,9 @@ class TestWhenTheSessionEnds:
 
         sign_in(user, "/notifications/")
         expect(page.get_by_role("button", name=re.compile(r"^Notifications"))).to_be_visible()
+        # The page loads its notifications and unread count as it opens. One still on its way when the session ends
+        # would send the page to sign in by itself, maybe while `evaluate` below runs, which then fails.
+        page.wait_for_load_state("networkidle")
 
         Session.objects.all().delete()
         # Coming back to the tab refreshes the unread count, which calls the API.
