@@ -15,6 +15,13 @@ const useAppLayout = computed(() => appStore.isAuthenticated && !route.meta?.pub
 function reloadForUpdate() {
   window.location.reload();
 }
+
+// `<html data-page>` names the path of the page on screen once it has mounted, so an e2e test can wait for a page
+// without knowing what's on it (e2e/test_content_security_policy.py).
+function onPageMounted(path: string) {
+  pageMounted(path);
+  document.documentElement.dataset.page = path;
+}
 </script>
 
 <template>
@@ -37,13 +44,13 @@ function reloadForUpdate() {
     <AppLayout v-if="useAppLayout">
       <RouterView v-slot="{ Component, route: r }">
         <Transition name="page" mode="out-in">
-          <component :is="Component" :key="r.path" @vue:mounted="pageMounted(r.path)" />
+          <component :is="Component" :key="r.path" @vue:mounted="onPageMounted(r.path)" />
         </Transition>
       </RouterView>
     </AppLayout>
     <RouterView v-else v-slot="{ Component, route: r }">
       <Transition name="page" mode="out-in">
-        <component :is="Component" :key="r.path" @vue:mounted="pageMounted(r.path)" />
+        <component :is="Component" :key="r.path" @vue:mounted="onPageMounted(r.path)" />
       </Transition>
     </RouterView>
   </template>
