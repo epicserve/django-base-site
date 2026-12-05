@@ -1,7 +1,13 @@
 from ._base import *  # noqa: F403
-from ._base import BASE_DIR, content_security_policy
+from ._base import BASE_DIR, DATABASES, content_security_policy
 
 PASSWORD_HASHERS = ("django.contrib.auth.hashers.MD5PasswordHasher",)
+
+# The live server's tests can't roll back, so after each one pytest-django empties the tables and runs post_migrate,
+# which writes the permissions back one app at a time. With each commit waiting for the disk, that took 170 ms a test;
+# without waiting, 35 ms, and every other write is quicker too. A crash can lose the last few commits but can't corrupt
+# the database, and the test database is thrown away anyway.
+DATABASES["default"].setdefault("OPTIONS", {})["options"] = "-c synchronous_commit=off"
 
 # e2e tests should never hit Stripe.
 BILLING_ENABLED = False
