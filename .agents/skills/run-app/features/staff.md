@@ -19,7 +19,7 @@ The superuser: `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` in `.env
 
 ## Impersonating a User
 
-1. User menu → "Impersonate User". Type one word (a name, username or email) into the search box. Each field is searched separately, so a full name finds nothing.
+1. User menu → "Impersonate User". The search box has focus, so start typing. A user matches when every word typed is in their first name, last name, username or email, or in the name or slug of an organization they belong to: "dunder" finds all of Dunder Mifflin, Michael Scott (`owner@example.com`) included, and "dunder michael" finds just him.
    If nobody matches, it says `No users found matching "{query}"`. If the search request fails, it shows an alert (`role="alert"`) with the server's message, or "Failed to search users." when there is none, never the no-match text. To see it, route `/api/users/impersonate-search/**` to a 500 in Playwright: a failure faked in the browser leaves no line in `docker compose logs web`.
 2. Wait for the results table, then click a row. The page posts to `/hijack/acquire/` and opens `/` as that user.
 3. Expect the banner "Impersonating {name}" (`role="status"`), with "Stop Impersonating" and "Hide Banner".
@@ -47,10 +47,10 @@ User menu → "Debug Toolbar" (DEBUG only) sets the `debug_toolbar` cookie and r
 
 ## Source and Tests
 
-- `frontend/js/views/ImpersonateSearchView.vue`, `frontend/js/views/TestNotificationsView.vue`, `apps/base/debug_toolbar.py`.
-- `e2e/test_impersonation.py`: the banner, hiding it, and stopping from it.
+- `frontend/js/views/ImpersonateSearchView.vue`, its search API (`impersonate_search` in `apps/base/api.py`), `frontend/js/views/TestNotificationsView.vue`, `apps/base/debug_toolbar.py`.
+- `e2e/test_impersonation.py`: the banner, hiding it, and stopping from it; paging through results; `e2e/test_impersonation.py::TestImpersonateSearchFocus::test_the_search_box_has_focus_on_every_visit`.
 - `e2e/test_content_security_policy.py::TestNoPageBreaksThePolicy::test_the_admin`
 - `e2e/test_form_labels.py`: the test notification form.
 - `e2e/test_dev_tool_links.py::TestDevToolLinks::test_links_use_this_stacks_ports`: the "Mailpit" and "Silo Admin" links.
 - Vitest: `frontend/js/utils/routeGuard.test.ts` (who may open `/impersonate/`), `frontend/js/views/ImpersonateSearchView.test.ts` (results, no match, and a failed search).
-- pytest: `apps/base/tests/test_impersonation_banner.py`, `apps/base/tests/test_test_notifications_api.py`, `apps/base/tests/test_debug_toolbar.py`, `apps/base/tests/test_app_context_api.py` (the Mailpit and Silo ports)
+- pytest: `apps/base/tests/test_impersonate_search_api.py` (who may search, matching, paging), `apps/base/tests/test_impersonation_banner.py`, `apps/base/tests/test_test_notifications_api.py`, `apps/base/tests/test_debug_toolbar.py`, `apps/base/tests/test_app_context_api.py` (the Mailpit and Silo ports)

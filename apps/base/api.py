@@ -1,12 +1,14 @@
 from django.conf import settings
+from django.db.models import Exists, OuterRef, Q
 from django.utils import dateformat
 from django.utils.timezone import now
 
-from ninja import Router, Schema, Status
+from ninja import Query, Router, Schema, Status
 from ninja.errors import HttpError
+from ninja.pagination import paginate
 
 from apps.accounts.models import User
-from apps.base.schemas import AppContextOut, MessageOut, StaffUserOut, VersionOut
+from apps.base.schemas import AppContextOut, ImpersonateUserOut, MessageOut, StaffUserOut, VersionOut
 from apps.base.templatetags.vite import _get_manifest, vite_settings
 from apps.billing.access import org_billing_summary
 from apps.notifications.services import notify
@@ -14,6 +16,7 @@ from apps.organizations.models import Organization, OrganizationMember
 from apps.organizations.roles import get_org_role, role_permissions
 from apps.organizations.session import get_member_count, get_owner_count, remove_org
 from common.email import send_email
+from common.ninja_pagination import make_pagination
 from common.permissions import require_superuser
 from common.timezones import get_timezone_label
 
@@ -119,6 +122,33 @@ def hide_impersonation_banner(request):
         raise HttpError(403, "You aren't impersonating anyone.")
     request.session[IMPERSONATION_BANNER_HIDDEN_KEY] = True
     return Status(204, None)
+
+
+# Active users other than the superuser asking, where every word of `q` is in their first name, last name, username
+# or email, or in the name or slug of an organization they belong to. Under /users/ like the users API, but here
+# because it searches organizations, which apps.accounts can't import.
+@router.get("/users/impersonate-search/", response=list[ImpersonateUserOut])
+@paginate(make_pagination(default_page_size=20))
+def impersonate_search(request, q: str = Query("")):
+    require_superuser(request)
+    qs = (
+        User.objects.filter(is_active=True)
+        .exclude(pk=request.user.pk)
+        .only("id", "username", "email", "first_name", "last_name", "avatar_thumbnail")
+    )
+    for word in q.split():
+        # Exists rather than a join, so a user in several matching organizations is listed once.
+        in_matching_org = OrganizationMember.objects.filter(user=OuterRef("pk")).filter(
+            Q(organization__name__icontains=word) | Q(organization__slug__icontains=word)
+        )
+        qs = qs.filter(
+            Q(first_name__icontains=word)
+            | Q(last_name__icontains=word)
+            | Q(username__icontains=word)
+            | Q(email__icontains=word)
+            | Exists(in_matching_org)
+        )
+    return qs.order_by("first_name", "last_name", "id")
 
 
 @router.get("/test-notifications/staff-users/", response=list[StaffUserOut])

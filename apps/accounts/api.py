@@ -13,7 +13,7 @@ from ninja.files import UploadedFile
 from ninja.pagination import paginate
 from PIL import Image
 
-from apps.accounts.schemas import AvatarOut, ImpersonateUserOut, UserOut, UserPatchIn
+from apps.accounts.schemas import AvatarOut, UserOut, UserPatchIn
 from common.ninja_pagination import make_pagination
 from common.permissions import require_authenticated
 
@@ -55,26 +55,6 @@ def list_users(request, q: str | None = Query(None)):
     if q:
         qs = qs.filter(Q(first_name__icontains=q) | Q(last_name__icontains=q))
     return qs
-
-
-@users_router.get("/impersonate-search/", response=list[ImpersonateUserOut])
-@paginate(make_pagination(default_page_size=20))
-def impersonate_search(request, q: str = Query("")):
-    require_authenticated(request)
-    if not request.user.is_superuser:
-        raise HttpError(403, "Superuser permission required.")
-    User = get_user_model()
-    qs = (
-        User.objects.filter(is_active=True)
-        .exclude(pk=request.user.pk)
-        .only("id", "username", "email", "first_name", "last_name", "avatar_thumbnail")
-    )
-    q = q.strip()
-    if q:
-        qs = qs.filter(
-            Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(username__icontains=q) | Q(email__icontains=q)
-        )
-    return qs.order_by("first_name", "last_name", "id")
 
 
 @users_router.get("/{user_id}/", response=UserOut)
