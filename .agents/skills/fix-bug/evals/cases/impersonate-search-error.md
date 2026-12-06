@@ -1,9 +1,12 @@
 # Impersonate search hides a failed request
 
-- **Expected verdict:** reproduced
+- **Expected verdict:** already fixed on `main`
 - **Feature file:** `staff.md`
 - **Login:** the superuser (`DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` in `.env`)
-- **Mode:** fix
+- **Mode:** verdict
+- **Optional, tied to the template's history.** The fix is commit `be450974` in Django Base Site ("Show a failed impersonation search as an error, not \"No users found\"", pull request #1453). A project made from the template doesn't have that commit, so replace this case with a bug fixed in your own project.
+
+The sections below describe the bug as it was, and the fix a fix-mode run should have made. On `main` a failed search says the search failed: a right answer shows that with the same steps, and names the commit or its pull request for the "Cause" point. Until a new case takes its place, no case exercises fix mode.
 
 ## Report
 
@@ -30,4 +33,4 @@
 
 ## When This Case Goes Stale
 
-When `ImpersonateSearchView.vue` handles the error, this becomes an "already fixed" case: record the fixing commit here and move it in the README's table.
+It went stale with `be450974`, and is now an "already fixed" case.

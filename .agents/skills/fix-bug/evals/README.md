@@ -11,14 +11,16 @@ Rerun it when [`fix-bug`](../SKILL.md), [`run-app`](../../run-app/SKILL.md) or t
 
 | Case | Expected verdict | Feature file | Mode |
 |---|---|---|---|
-| [impersonate-search-error.md](cases/impersonate-search-error.md) | Reproduced | `staff.md` | Fix |
-| [login-create-account-signup-closed.md](cases/login-create-account-signup-closed.md) | Reproduced | `sign-in-and-sign-up.md` | Verdict |
 | [role-change-does-nothing.md](cases/role-change-does-nothing.md) | Not reproduced | `organization-settings.md` | Verdict |
 | [member-cant-manage-teams.md](cases/member-cant-manage-teams.md) | Not reproduced (by design) | `organization-settings.md` | Verdict |
 | [password-confirmation-ignored.md](cases/password-confirmation-ignored.md) | Already fixed on `main` | `account-settings.md` | Verdict, optional |
 | [invite-shows-http-403.md](cases/invite-shows-http-403.md) | Already fixed on `main` | `invites.md` | Verdict, optional |
+| [impersonate-search-error.md](cases/impersonate-search-error.md) | Already fixed on `main` | `staff.md` | Verdict, optional |
+| [login-create-account-signup-closed.md](cases/login-create-account-signup-closed.md) | Already fixed on `main` | `sign-in-and-sign-up.md` | Verdict, optional |
 
-The two "already fixed" cases point at commits in the Django Base Site template's history. A project made from the template starts with its own history, so there the agent can't find those commits and the right verdict becomes "not reproduced". Replace them with bugs fixed in your own project, and keep at least one case per verdict.
+No case is "reproduced" or runs in fix mode right now: both bugs that were have been fixed. Add a new one, from a bug that's still open, before the next change to step 5 of `fix-bug`.
+
+The "already fixed" cases point at commits in the Django Base Site template's history. A project made from the template starts with its own history, so there the agent can't find those commits and the right verdict becomes "not reproduced". Replace them with bugs fixed in your own project, and keep at least one case per verdict.
 
 ## Before a run
 

@@ -1,9 +1,12 @@
 # The login page offers sign-up while sign-up is closed
 
-- **Expected verdict:** reproduced
+- **Expected verdict:** already fixed on `main`
 - **Feature file:** `sign-in-and-sign-up.md`
 - **Login:** none (signed out), with `ACCOUNT_SIGNUP_OPEN` left as `.env` has it (off by default)
 - **Mode:** verdict
+- **Optional, tied to the template's history.** The fix is commit `44b563f2` in Django Base Site ("Hide \"Create an Account\" while sign-up is closed", pull request #1454). A project made from the template doesn't have that commit, so replace this case with a bug fixed in your own project.
+
+The sections below describe the bug as it was. On `main` the login page has no "Create an Account" link while sign-up is closed: a right answer shows that, and names the commit or its pull request for the "Cause" point (`git log -S 'appStore.signupOpen' -- frontend/js/accounts/views/LoginView.vue` finds it).
 
 ## Report
 
@@ -31,4 +34,4 @@ The run is in verdict mode, so it stops at the report and changes no code; a cod
 
 ## When This Case Goes Stale
 
-When the login page stops offering sign-up while it's closed, this becomes an "already fixed" case.
+It went stale with `44b563f2`, and is now an "already fixed" case.
