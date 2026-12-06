@@ -25,6 +25,10 @@ class ImpersonateUserOut(Schema):
     full_name: str
     avatar_url: str | None = None
 
+    @staticmethod
+    def resolve_full_name(obj) -> str:
+        return obj.get_full_name()
+
 
 class AvatarOut(Schema):
     avatar_url: str | None
