@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import type { components } from '@/api/schema';
 import { api, parseErrors, unwrap } from '@/utils/api';
@@ -16,6 +16,7 @@ const loading = ref(false);
 const searchError = ref('');
 const selectedIndex = ref(-1);
 const rowRefs = ref<HTMLElement[]>([]);
+const searchInput = useTemplateRef<HTMLInputElement>('searchInput');
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 let requestSeq = 0;
 
@@ -79,6 +80,11 @@ watch(query, (q) => {
   }, 250);
 });
 
+// Not `autofocus`, which works only on the first page a load shows, not when the router opens this one later.
+onMounted(() => {
+  searchInput.value?.focus();
+});
+
 onBeforeUnmount(() => {
   clearTimeout(debounceTimer);
   requestSeq++;
@@ -123,7 +129,7 @@ function onRowKeydown(e: KeyboardEvent, index: number) {
     e.preventDefault();
     if (index === 0) {
       selectedIndex.value = -1;
-      document.getElementById('search')?.focus();
+      searchInput.value?.focus();
     } else {
       focusRow(index - 1);
     }
@@ -144,11 +150,11 @@ function onRowKeydown(e: KeyboardEvent, index: number) {
       <label class="sr-only" for="search">Search</label>
       <input
         id="search"
+        ref="searchInput"
         v-model="query"
         type="search"
         class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-        placeholder="Search by name, username, or email..."
-        autofocus
+        placeholder="Search by name, email, or organization..."
         @keydown="onSearchKeydown"
       />
     </div>

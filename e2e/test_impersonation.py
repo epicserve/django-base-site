@@ -22,8 +22,7 @@ def _banner(page: Page):
 def _impersonate(page: Page, live_server, name: str, *, open_search: bool = True):
     if open_search:
         page.goto(f"{live_server.url}/impersonate/")
-    # The search matches first name, last name, username, or email, one field at a time.
-    page.locator("#search").fill(name.split()[0])
+    page.locator("#search").fill(name)
     page.locator("tbody tr").filter(has_text=name).click()
     page.wait_for_url(f"{live_server.url}/")
 
@@ -100,3 +99,20 @@ class TestImpersonateSearchPagination:
         page.locator("tbody tr").filter(has_text="Scranton Staff21").click()
         page.wait_for_url(f"{live_server.url}/")
         expect(_banner(page)).to_contain_text("Scranton Staff21")
+
+
+class TestImpersonateSearchFocus:
+    def test_the_search_box_has_focus_on_every_visit(self, page: Page, live_server, sign_in, superuser):
+        sign_in(superuser, "/")
+        search = page.get_by_role("searchbox", name="Search")
+
+        # `autofocus` would work only on the first page a load shows, so open it twice without reloading.
+        for visit in (1, 2):
+            expect(page.locator("html")).to_have_attribute("data-page", "/")
+            page.get_by_role("button", name="User Menu", exact=True).click()
+            page.get_by_role("link", name="Impersonate User").click()
+            expect(page.locator("html")).to_have_attribute("data-page", "/impersonate/")
+            expect(search, f"visit {visit}").to_be_focused()
+            page.keyboard.type("Michael")
+            expect(search).to_have_value("Michael")
+            page.go_back()

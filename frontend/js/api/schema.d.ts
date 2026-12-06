@@ -612,7 +612,7 @@ export interface paths {
             cookie?: never;
         };
         /** Impersonate Search */
-        get: operations["apps_accounts_api_impersonate_search"];
+        get: operations["apps_base_api_impersonate_search"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2483,7 +2483,7 @@ export interface operations {
             };
         };
     };
-    apps_accounts_api_impersonate_search: {
+    apps_base_api_impersonate_search: {
         parameters: {
             query?: {
                 q?: string;
