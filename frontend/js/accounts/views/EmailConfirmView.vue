@@ -75,14 +75,18 @@ onMounted(async () => {
     <template v-else-if="status === 'success'">
       <h1 class="text-center text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">Email Confirmed</h1>
       <p class="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
-        Your email address has been confirmed. You can now sign in.
+        {{
+          appStore.isAuthenticated
+            ? 'Your email address has been confirmed.'
+            : 'Your email address has been confirmed. You can now sign in.'
+        }}
       </p>
       <div class="mt-6">
         <RouterLink
-          :to="{ name: 'login' }"
+          :to="appStore.isAuthenticated ? { name: 'account-email' } : { name: 'login' }"
           class="block w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
         >
-          Sign In
+          {{ appStore.isAuthenticated ? 'Back to Email Settings' : 'Sign In' }}
         </RouterLink>
       </div>
     </template>
@@ -95,10 +99,10 @@ onMounted(async () => {
       </p>
       <div class="mt-6">
         <RouterLink
-          :to="{ name: 'login' }"
+          :to="appStore.isAuthenticated ? { name: 'account-email' } : { name: 'login' }"
           class="block w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
         >
-          Back to Sign In
+          {{ appStore.isAuthenticated ? 'Back to Email Settings' : 'Back to Sign In' }}
         </RouterLink>
       </div>
     </template>

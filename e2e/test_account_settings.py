@@ -4,6 +4,7 @@ from playwright.sync_api import Page, expect
 
 # Pages that share the tabs in AccountLayout.vue, whose five labels are wider than a phone.
 PAGES = {
+    "Email Addresses": "/accounts/email/",
     "Notifications": "/accounts/notifications/",
     "General": "/accounts/general/",
 }
@@ -29,10 +30,14 @@ class TestRemoveEmailAddress:
 
         make_email_address(user, "prison.mike@dundermifflin.com")
         sign_in(user, "/accounts/email/")
-        page.get_by_label("prison.mike@dundermifflin.com").check()
+        primary_row = page.get_by_role("listitem").filter(has_text=user.email)
+        expect(primary_row.get_by_role("button", name="Make Primary")).to_be_hidden()
+        expect(primary_row.get_by_role("button", name="Remove")).to_be_hidden()
+
+        secondary_row = page.get_by_role("listitem").filter(has_text="prison.mike@dundermifflin.com")
 
         # It used to ask with the browser's confirm(), which Playwright dismisses, so nothing was removed.
-        page.get_by_role("button", name="Remove", exact=True).click()
+        secondary_row.get_by_role("button", name="Remove", exact=True).click()
         dialog = page.get_by_role("dialog", name="Remove Email Address")
         expect(dialog).to_contain_text("Remove prison.mike@dundermifflin.com from your account?")
 
@@ -41,7 +46,7 @@ class TestRemoveEmailAddress:
         api_idle()
         assert EmailAddress.objects.filter(email="prison.mike@dundermifflin.com").exists()
 
-        page.get_by_role("button", name="Remove", exact=True).click()
+        secondary_row.get_by_role("button", name="Remove", exact=True).click()
         dialog.get_by_role("button", name="OK").click()
 
         expect(page.get_by_text("Email removed.", exact=True)).to_be_visible()

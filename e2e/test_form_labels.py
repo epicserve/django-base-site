@@ -27,7 +27,9 @@ class TestFormLabels:
 
         with subtests.test("add email"):
             page.goto(f"{live_server.url}/accounts/email/")
-            expect(page.get_by_label("Email", exact=True)).to_have_attribute("placeholder", "New email address")
+            expect(page.get_by_label("Add Email Address", exact=True)).to_have_attribute(
+                "placeholder", "name@example.com"
+            )
             self._expect_every_label_names_an_input(page)
 
         with subtests.test("team form"):

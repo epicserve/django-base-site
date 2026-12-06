@@ -31,11 +31,11 @@ On General:
 
 On Email Addresses:
 
-1. Under "Add Email Address", fill "Email" with an address no earlier run used, and click "Add".
+1. Fill "Add Email Address" with an address no earlier run used, and click "Add".
 2. Expect "Email added. Check your inbox for a verification link." and the address listed as "Unverified".
 3. The confirmation email goes to Mailpit ([password-reset-and-email-verification.md](password-reset-and-email-verification.md)).
 
-Making an address primary takes selecting its row, then "Make Primary".
+Each email row shows only the actions that apply to it: "Resend Verification" when unverified, "Make Primary" on a verified secondary address (or any secondary address if none are verified), and "Remove" on secondary addresses.
 
 ## Changing the Password
 
@@ -69,5 +69,5 @@ When the two new passwords differ, "New Password (Again)" shows "The passwords d
 - `e2e/test_account_settings.py::TestAccountSettingsOnAPhone::test_the_page_does_not_scroll_sideways`: the tabs fit a 375px window.
 - `e2e/test_account_settings.py::TestRemoveEmailAddress::test_remove_asks_in_a_modal`
 - `e2e/test_form_labels.py`, `e2e/test_form_errors.py`: the general and add-email forms.
-- No e2e test changes the password. Vitest: `frontend/js/accounts/views/AccountPasswordChangeView.test.ts` (the new passwords must match).
+- Vitest: `frontend/js/accounts/views/AccountEmailView.test.ts` (contextual row actions and add-email validation), `frontend/js/accounts/views/AccountPasswordChangeView.test.ts` (the new passwords must match).
 - pytest: `apps/accounts/tests/test_api.py`, `apps/accounts/tests/test_avatar_api.py`

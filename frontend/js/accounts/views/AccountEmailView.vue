@@ -1,18 +1,49 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { CheckIcon } from '@heroicons/vue/20/solid';
 import type { components } from '@/api/allauth';
 import AccountLayout from '@/layouts/AccountLayout.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
+import { useAppStore } from '@/stores/app';
 import { authApi, parseAllauthErrors } from '../api';
 import { ApiError } from '../../utils/api';
 import { showToast } from '../../composables/useToast';
 
-const emails = ref<components['schemas']['EmailAddress'][]>([]);
-const selectedEmail = ref('');
+type EmailAddress = components['schemas']['EmailAddress'];
+type RowAction = 'primary' | 'resend' | 'remove';
+
+const appStore = useAppStore();
+const emails = ref<EmailAddress[]>([]);
+const initialLoading = ref(true);
 const newEmail = ref('');
 const addErrors = ref<Record<string, string[]>>({});
-const loading = ref(false);
+const adding = ref(false);
+const activeAction = ref<{ email: string; action: RowAction } | null>(null);
 const confirmRef = ref<InstanceType<typeof ConfirmModal> | null>(null);
+
+const busy = computed(() => adding.value || activeAction.value !== null);
+
+const sortedEmails = computed(() =>
+  [...emails.value].sort((a, b) => Number(b.primary) - Number(a.primary) || Number(b.verified) - Number(a.verified)),
+);
+
+const hasVerifiedEmail = computed(() => emails.value.some((e) => e.verified));
+
+function canMakePrimary(addr: EmailAddress): boolean {
+  return !addr.primary && (addr.verified || !hasVerifiedEmail.value);
+}
+
+function canResendVerification(addr: EmailAddress): boolean {
+  return !addr.verified;
+}
+
+function canRemove(addr: EmailAddress): boolean {
+  return !addr.primary && emails.value.length > 1;
+}
+
+function isBusy(email: string, action: RowAction): boolean {
+  return activeAction.value?.email === email && activeAction.value?.action === action;
+}
 
 function toastError(err: unknown, fallback = 'An error occurred.') {
   const parsed = err instanceof ApiError && err.data ? parseAllauthErrors(err.data) : {};
@@ -28,37 +59,36 @@ function toastError(err: unknown, fallback = 'An error occurred.') {
 async function loadEmails() {
   try {
     const data = await authApi.listEmails();
-
     emails.value = data.data;
-    const primary = emails.value.find((e) => e.primary);
-
-    if (primary) selectedEmail.value = primary.email;
   } catch {
     // Silently fail
+  } finally {
+    initialLoading.value = false;
   }
 }
 
 onMounted(loadEmails);
 
-async function makePrimary() {
-  if (!selectedEmail.value) return;
-  loading.value = true;
+async function makePrimary(email: string) {
+  activeAction.value = { email, action: 'primary' };
   try {
-    await authApi.setPrimaryEmail(selectedEmail.value);
+    await authApi.setPrimaryEmail(email);
+    if (appStore.user) {
+      appStore.setUser({ ...appStore.user, email });
+    }
     showToast('Primary email updated.');
     await loadEmails();
   } catch (err) {
     toastError(err);
   } finally {
-    loading.value = false;
+    activeAction.value = null;
   }
 }
 
-async function resendVerification() {
-  if (!selectedEmail.value) return;
-  loading.value = true;
+async function resendVerification(email: string) {
+  activeAction.value = { email, action: 'resend' };
   try {
-    await authApi.resendVerification(selectedEmail.value);
+    await authApi.resendVerification(email);
     showToast('Verification email sent.');
   } catch (err) {
     if (err instanceof ApiError && err.response.status === 403) {
@@ -67,35 +97,32 @@ async function resendVerification() {
       toastError(err);
     }
   } finally {
-    loading.value = false;
+    activeAction.value = null;
   }
 }
 
-async function removeEmail() {
-  if (!selectedEmail.value) return;
-  const confirmed = await confirmRef.value?.confirm(
-    `Remove ${selectedEmail.value} from your account?`,
-    'Remove Email Address',
-  );
+async function removeEmail(email: string) {
+  const confirmed = await confirmRef.value?.confirm(`Remove ${email} from your account?`, 'Remove Email Address');
   if (!confirmed) return;
-  loading.value = true;
+  activeAction.value = { email, action: 'remove' };
   try {
-    await authApi.removeEmail(selectedEmail.value);
+    await authApi.removeEmail(email);
     showToast('Email removed.');
     await loadEmails();
   } catch (err) {
     toastError(err);
   } finally {
-    loading.value = false;
+    activeAction.value = null;
   }
 }
 
 async function addEmail() {
-  if (!newEmail.value) return;
-  loading.value = true;
+  const email = newEmail.value.trim();
+  if (!email) return;
+  adding.value = true;
   addErrors.value = {};
   try {
-    await authApi.addEmail(newEmail.value);
+    await authApi.addEmail(email);
     newEmail.value = '';
     showToast('Email added. Check your inbox for a verification link.');
     await loadEmails();
@@ -107,115 +134,105 @@ async function addEmail() {
       showToast(parsed.non_field_errors?.join(' ') || 'An error occurred.', 'error');
     }
   } finally {
-    loading.value = false;
+    adding.value = false;
   }
 }
 </script>
 
 <template>
   <AccountLayout>
-    <div v-if="emails.length" class="space-y-2">
-      <label
-        v-for="(addr, idx) in emails"
+    <div v-if="initialLoading" class="text-sm text-gray-500 dark:text-gray-400">Loading…</div>
+
+    <ul
+      v-else-if="sortedEmails.length"
+      class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-900"
+    >
+      <li
+        v-for="addr in sortedEmails"
         :key="addr.email"
-        :for="`email_radio_${idx}`"
-        class="cursor-pointer flex items-center justify-between rounded-lg border px-4 py-3 transition"
-        :class="
-          addr.primary
-            ? 'border-blue-200 bg-blue-50/50 dark:border-blue-800 dark:bg-blue-950/30'
-            : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
-        "
+        class="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
       >
-        <div class="flex items-center gap-3">
-          <input
-            :id="`email_radio_${idx}`"
-            v-model="selectedEmail"
-            type="radio"
-            :value="addr.email"
-            class="text-blue-600 focus:ring-blue-500"
-          />
-          <div>
-            <span class="text-sm text-gray-900 dark:text-white" :class="{ 'font-medium': addr.primary }">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="truncate text-sm font-medium text-gray-900 dark:text-white">
               {{ addr.email }}
+            </span>
+            <span
+              v-if="addr.primary"
+              class="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+            >
+              Primary
+            </span>
+          </div>
+          <div class="mt-1 flex items-center gap-1 text-xs">
+            <template v-if="addr.verified">
+              <CheckIcon class="h-3.5 w-3.5 text-green-600 dark:text-green-400" aria-hidden="true" />
+              <span class="text-gray-500 dark:text-gray-400">Verified</span>
+            </template>
+            <span
+              v-else
+              class="inline-flex items-center rounded-full bg-yellow-100 px-2 py-0.5 font-medium text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300"
+            >
+              Unverified
             </span>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <span
-            v-if="addr.primary"
-            class="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+
+        <div
+          v-if="canResendVerification(addr) || canMakePrimary(addr) || canRemove(addr)"
+          class="flex shrink-0 flex-wrap items-center gap-2"
+        >
+          <button
+            v-if="canResendVerification(addr)"
+            type="button"
+            :disabled="busy"
+            class="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            @click="resendVerification(addr.email)"
           >
-            Primary
-          </span>
-          <span v-if="addr.verified" class="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-            <svg
-              class="h-3.5 w-3.5 text-green-500"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
-                clip-rule="evenodd"
-              />
-            </svg>
-            Verified
-          </span>
-          <span
-            v-else
-            class="inline-flex items-center rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300"
+            {{ isBusy(addr.email, 'resend') ? 'Sending…' : 'Resend Verification' }}
+          </button>
+          <button
+            v-if="canMakePrimary(addr)"
+            type="button"
+            :disabled="busy"
+            class="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            @click="makePrimary(addr.email)"
           >
-            Unverified
-          </span>
+            {{ isBusy(addr.email, 'primary') ? 'Updating…' : 'Make Primary' }}
+          </button>
+          <button
+            v-if="canRemove(addr)"
+            type="button"
+            :disabled="busy"
+            class="cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-950/30"
+            @click="removeEmail(addr.email)"
+          >
+            {{ isBusy(addr.email, 'remove') ? 'Removing…' : 'Remove' }}
+          </button>
         </div>
-      </label>
-    </div>
-    <p v-else class="text-gray-700 dark:text-gray-300">
-      <strong>Warning:</strong> You currently do not have any email address set up. You should really add an email
-      address so you can receive notifications, reset your password, etc.
-    </p>
+      </li>
+    </ul>
 
-    <div v-if="emails.length" class="mt-4 flex items-center gap-3">
-      <button
-        type="button"
-        :disabled="loading"
-        class="cursor-pointer rounded-md bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700 transition disabled:opacity-50"
-        @click="makePrimary"
-      >
-        Make Primary
-      </button>
-      <button
-        type="button"
-        :disabled="loading"
-        class="cursor-pointer rounded-md border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition disabled:opacity-50"
-        @click="resendVerification"
-      >
-        Resend Verification
-      </button>
-      <button
-        type="button"
-        :disabled="loading"
-        class="cursor-pointer rounded-md px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 transition disabled:opacity-50"
-        @click="removeEmail"
-      >
-        Remove
-      </button>
+    <div
+      v-else
+      class="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-900/60 dark:bg-yellow-950/30 dark:text-yellow-200"
+    >
+      You don't have any email addresses set up. Add one below to receive notifications and reset your password.
     </div>
 
-    <div class="mt-8 border-t border-gray-200 dark:border-gray-700 pt-6">
-      <h2 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Add Email Address</h2>
-      <form class="flex items-end gap-3" @submit.prevent="addEmail">
-        <div class="flex-1">
-          <label for="new-email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"> Email </label>
+    <form class="mt-6" @submit.prevent="addEmail">
+      <label for="new-email" class="block text-sm font-medium text-gray-900 dark:text-white"> Add Email Address </label>
+      <div class="mt-2 flex items-start gap-2.5">
+        <div class="min-w-0 flex-1">
           <input
             id="new-email"
             v-model="newEmail"
             type="email"
-            placeholder="New email address"
+            autocomplete="email"
+            placeholder="name@example.com"
             :aria-invalid="addErrors.email?.length ? 'true' : undefined"
             :aria-describedby="addErrors.email?.length ? 'new-email-errors' : undefined"
-            class="block w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-500"
+            class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
           />
           <div v-if="addErrors.email?.length" id="new-email-errors">
             <p v-for="err in addErrors.email" :key="err" class="mt-1 text-sm text-red-600 dark:text-red-400">
@@ -223,17 +240,16 @@ async function addEmail() {
             </p>
           </div>
         </div>
-        <div class="mb-0.5">
-          <button
-            type="submit"
-            :disabled="loading"
-            class="cursor-pointer rounded-md bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700 transition disabled:opacity-50"
-          >
-            Add
-          </button>
-        </div>
-      </form>
-    </div>
+        <button
+          type="submit"
+          :disabled="busy"
+          class="shrink-0 cursor-pointer rounded-lg border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {{ adding ? 'Adding…' : 'Add' }}
+        </button>
+      </div>
+    </form>
+
     <ConfirmModal ref="confirmRef" />
   </AccountLayout>
 </template>
