@@ -1073,6 +1073,33 @@ export interface components {
             /** Confirmation */
             confirmation: string;
         };
+        /** PagedImpersonateUserOut */
+        PagedImpersonateUserOut: {
+            /** Count */
+            count: number;
+            /** Current Page Num */
+            current_page_num: number;
+            /**
+             * Default Ordering
+             * @default
+             */
+            default_ordering: string;
+            /** Next */
+            next?: string | null;
+            /** Num Pages */
+            num_pages: number;
+            /**
+             * Ordering
+             * @default
+             */
+            ordering: string;
+            /** Page Size */
+            page_size: number;
+            /** Previous */
+            previous?: string | null;
+            /** Results */
+            results: components["schemas"]["ImpersonateUserOut"][];
+        };
         /** PagedInviteOut */
         PagedInviteOut: {
             /** Count */
@@ -2460,6 +2487,8 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
+                page?: number;
+                page_size?: number | null;
             };
             header?: never;
             path?: never;
@@ -2473,7 +2502,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImpersonateUserOut"][];
+                    "application/json": components["schemas"]["PagedImpersonateUserOut"];
                 };
             };
         };

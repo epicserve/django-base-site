@@ -68,3 +68,35 @@ class TestImpersonationBanner:
 
         expect(page.get_by_role("heading", name="Hi Leslie", exact=False)).to_be_visible()
         expect(_banner(page)).to_have_count(0)
+
+
+class TestImpersonateSearchPagination:
+    def test_pages_through_matching_users_and_impersonates_from_page_two(
+        self, page: Page, live_server, sign_in, superuser
+    ):
+        from apps.accounts.recipes import make_user
+
+        for i in range(22):
+            make_user(
+                f"branch{i:02d}@scranton.example",
+                username=f"branch{i:02d}",
+                first_name="Scranton",
+                last_name=f"Staff{i:02d}",
+            )
+
+        sign_in(superuser, "/impersonate/")
+        page.locator("#search").fill("scranton")
+
+        expect(page.locator("tbody tr")).to_have_count(20)
+        expect(page.get_by_text("1–20 of 22")).to_be_visible()
+        expect(page.get_by_text("Page 1 of 2")).to_be_visible()
+
+        page.get_by_role("button", name="Next Page").click()
+
+        expect(page.locator("tbody tr")).to_have_count(2)
+        expect(page.get_by_text("21–22 of 22")).to_be_visible()
+        expect(page.get_by_text("Page 2 of 2")).to_be_visible()
+
+        page.locator("tbody tr").filter(has_text="Scranton Staff21").click()
+        page.wait_for_url(f"{live_server.url}/")
+        expect(_banner(page)).to_contain_text("Scranton Staff21")

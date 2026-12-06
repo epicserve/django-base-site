@@ -58,30 +58,23 @@ def list_users(request, q: str | None = Query(None)):
 
 
 @users_router.get("/impersonate-search/", response=list[ImpersonateUserOut])
+@paginate(make_pagination(default_page_size=20))
 def impersonate_search(request, q: str = Query("")):
     require_authenticated(request)
     if not request.user.is_superuser:
         raise HttpError(403, "Superuser permission required.")
     User = get_user_model()
-    qs = User.objects.filter(is_active=True).exclude(pk=request.user.pk)
+    qs = (
+        User.objects.filter(is_active=True)
+        .exclude(pk=request.user.pk)
+        .only("id", "username", "email", "first_name", "last_name", "avatar_thumbnail")
+    )
     q = q.strip()
     if q:
         qs = qs.filter(
             Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(username__icontains=q) | Q(email__icontains=q)
         )
-    qs = qs.order_by("first_name", "last_name")[:20]
-    return [
-        {
-            "id": u.pk,
-            "username": u.username,
-            "email": u.email,
-            "first_name": u.first_name,
-            "last_name": u.last_name,
-            "full_name": u.get_full_name(),
-            "avatar_url": u.avatar_url,
-        }
-        for u in qs
-    ]
+    return qs.order_by("first_name", "last_name", "id")
 
 
 @users_router.get("/{user_id}/", response=UserOut)
