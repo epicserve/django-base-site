@@ -39,7 +39,7 @@ class TestFieldErrors:
         sign_in(user, "/accounts/email/")
 
         with subtests.test("add email"):
-            email = page.get_by_label("Email", exact=True)
+            email = page.get_by_label("Add Email Address", exact=True)
             self._expect_valid(email)
 
             email.fill(user.email)

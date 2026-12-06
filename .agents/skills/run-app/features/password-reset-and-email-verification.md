@@ -50,4 +50,5 @@ A used or expired link shows "Link No Longer Valid". A reload after a success st
 
 - Views in `frontend/js/accounts/views/`: the `PasswordReset*View.vue` files, `EmailConfirmView.vue`, `VerificationSentView.vue`.
 - No e2e test drives either flow. `e2e/test_content_security_policy.py` loads the reset page.
+- Vitest: `frontend/js/accounts/views/EmailConfirmView.test.ts` (signed-in vs signed-out confirmation links).
 - pytest: `apps/accounts/tests/test_auth_flows.py`, `apps/accounts/tests/test_email_verification_flow.py`
