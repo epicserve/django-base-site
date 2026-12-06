@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import AccountLayout from '@/layouts/AccountLayout.vue';
+import ConfirmModal from '@/components/ConfirmModal.vue';
 import FormField from '../components/FormField.vue';
 import FormErrors from '../components/FormErrors.vue';
 import { authApi, parseAllauthErrors, pendingFlows, responseMeta } from '../api';
@@ -18,6 +19,7 @@ const needsReauth = ref(false);
 const reauthPassword = ref('');
 const reauthErrors = ref<Record<string, string[]>>({});
 const reauthLoading = ref(false);
+const confirmRef = ref<InstanceType<typeof ConfirmModal> | null>(null);
 let pendingAction: (() => Promise<void>) | null = null;
 
 async function load() {
@@ -74,7 +76,16 @@ async function activate() {
 }
 
 async function deactivate() {
-  if (!confirm('Disable the authenticator app for this account?')) return;
+  const confirmed = await confirmRef.value?.confirm(
+    'Disable the authenticator app for this account?',
+    'Disable Authenticator App',
+  );
+  if (!confirmed) return;
+  await disableTotp();
+}
+
+// Runs again after re-authenticating, without asking a second time.
+async function disableTotp() {
   loading.value = true;
   try {
     await authApi.deactivateTotp();
@@ -83,7 +94,7 @@ async function deactivate() {
     await load();
   } catch (err) {
     if (isReauthRequired(err)) {
-      pendingAction = deactivate;
+      pendingAction = disableTotp;
       needsReauth.value = true;
       loading.value = false;
       return;
@@ -213,5 +224,6 @@ onMounted(load);
         </form>
       </div>
     </div>
+    <ConfirmModal ref="confirmRef" />
   </AccountLayout>
 </template>

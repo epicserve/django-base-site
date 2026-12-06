@@ -26,7 +26,7 @@ The Security page has three sections, each with its button: "Authenticator App (
 2. Read the secret from the page and make a code with `current_totp_code(secret)` (`apps/accounts/tests/totp.py`). It waits out the end of a 30-second window, so the code doesn't expire before the server checks it.
 3. Fill "6-Digit Code", click "Enable", and wait for "Authenticator app enabled.". Ten recovery codes are made at the same time.
 
-From then on, signing in asks for a code ([sign-in-and-sign-up.md](sign-in-and-sign-up.md)). "Disable Authenticator App" turns it off, after a browser `confirm()`.
+From then on, signing in asks for a code ([sign-in-and-sign-up.md](sign-in-and-sign-up.md)). "Disable Authenticator App" turns it off, after "OK" in the dialog of the same name.
 
 ## Adding a Passkey
 
@@ -39,7 +39,7 @@ With a passwordless passkey enrolled, the virtual authenticator answers the logi
 ## Pitfalls
 
 - **Reauthentication.** Once the last sign-in is old enough, allauth asks for the password again. On the authenticator app page, that's an overlay "Confirm Your Password" (not a dialog role) with "Password" and "Continue". For recovery codes and passkeys, it's a redirect to `/accounts/reauthenticate/?next=...`; fill "Password", click "Continue", and expect to come back. e2e tests skip this by signing in with the `sign_in` fixture, which records a fresh password sign-in.
-- **Browser dialogs.** Disabling the app and regenerating recovery codes use `confirm()`; renaming a passkey uses `prompt()` and removing one `confirm()`. Answer each with `page.once("dialog", lambda d: d.accept())` (or `d.accept("New name")`) before clicking.
+- **Confirmation dialogs.** Disabling the app, regenerating recovery codes and removing a passkey each ask in a dialog ("Disable Authenticator App", "Regenerate Recovery Codes", "Remove Passkey"); click "OK" in it. "Rename" opens "Rename Passkey", with a "Name" field and "Save".
 - **Passkeys need `localhost`.** `SITE_DOMAIN` has to be on `localhost`, never `127.0.0.1`, which WebAuthn rejects. A browser without WebAuthn shows "This browser doesn't support passkeys.".
 - **The virtual authenticator lasts for the life of the tab.** A new tab or context has none, and can't use a passkey enrolled through another.
 
@@ -52,5 +52,6 @@ With a passwordless passkey enrolled, the virtual authenticator answers the logi
 - Views in `frontend/js/accounts/views/`: `AccountSecurityView.vue`, `AccountTotpView.vue`, `AccountRecoveryCodesView.vue`, `AccountPasskeysView.vue`, `ReauthenticateView.vue`. allauth serves them under `/_allauth/browser/v1/account/authenticators/`.
 - `e2e/test_one_time_codes.py::TestOneTimeCodeFields::test_authenticator_app_setup`
 - `e2e/test_passkeys.py::TestAddPasskey::test_add`: passwordless and two-factor.
+- `e2e/test_passkeys.py::TestManagePasskeys::test_rename_and_remove_in_modals`
 - `e2e/test_content_security_policy.py`: the security, authenticator app and passkeys pages.
 - pytest: `apps/accounts/tests/test_mfa_flows.py`

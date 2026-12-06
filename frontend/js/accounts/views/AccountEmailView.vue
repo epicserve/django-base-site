@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import type { components } from '@/api/allauth';
 import AccountLayout from '@/layouts/AccountLayout.vue';
+import ConfirmModal from '@/components/ConfirmModal.vue';
 import { authApi, parseAllauthErrors } from '../api';
 import { ApiError } from '../../utils/api';
 import { showToast } from '../../composables/useToast';
@@ -11,6 +12,7 @@ const selectedEmail = ref('');
 const newEmail = ref('');
 const addErrors = ref<Record<string, string[]>>({});
 const loading = ref(false);
+const confirmRef = ref<InstanceType<typeof ConfirmModal> | null>(null);
 
 function toastError(err: unknown, fallback = 'An error occurred.') {
   const parsed = err instanceof ApiError && err.data ? parseAllauthErrors(err.data) : {};
@@ -71,7 +73,11 @@ async function resendVerification() {
 
 async function removeEmail() {
   if (!selectedEmail.value) return;
-  if (!confirm('Do you really want to remove the selected email address?')) return;
+  const confirmed = await confirmRef.value?.confirm(
+    `Remove ${selectedEmail.value} from your account?`,
+    'Remove Email Address',
+  );
+  if (!confirmed) return;
   loading.value = true;
   try {
     await authApi.removeEmail(selectedEmail.value);
@@ -228,5 +234,6 @@ async function addEmail() {
         </div>
       </form>
     </div>
+    <ConfirmModal ref="confirmRef" />
   </AccountLayout>
 </template>

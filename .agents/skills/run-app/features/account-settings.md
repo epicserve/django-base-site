@@ -50,7 +50,7 @@ When the two new passwords differ, "New Password (Again)" shows "The passwords d
 
 - **Timezone** is a search box whose value is a label such as "Central Time (US & Canada)". Type part of a name, then click the option by its text: the options are list items with no option role.
 - **Changing the timezone** away from America/Chicago makes the "Your Timezone Has Changed" modal open in every new browser session set to America/Chicago ([app-shell.md](app-shell.md)), until it's changed back. "Keep Current" silences it only for the rest of that session.
-- **Removing an address** asks in a browser `confirm()`; accept it before clicking.
+- **Removing an address** asks first, in the dialog "Remove Email Address": click "OK", then wait for "Email removed.".
 - **The tabs wrap on a phone.** Five labels are wider than 375px, so `AccountLayout.vue`'s nav is `flex-wrap`; without it the whole page, not just the tabs, scrolls sideways. Check `document.documentElement.scrollWidth <= clientWidth` at 375px on any page that uses the layout.
 - **Failed sign-ins are rate limited.** A few wrong passwords for one login in a row, as when checking which password now works, get "Too many failed login attempts. Try again later." for a while, even with the right one.
 
@@ -67,6 +67,7 @@ When the two new passwords differ, "New Password (Again)" shows "The passwords d
 - Views in `frontend/js/accounts/views/`: `AccountGeneralView.vue`, `AccountEmailView.vue`, `AccountPasswordChangeView.vue`. The tabs: `frontend/js/layouts/AccountLayout.vue`.
 - `e2e/test_avatar.py::TestAvatar::test_upload_and_remove`, `e2e/test_avatar.py::TestAvatar::test_choose_an_image_with_the_keyboard`
 - `e2e/test_account_settings.py::TestAccountSettingsOnAPhone::test_the_page_does_not_scroll_sideways`: the tabs fit a 375px window.
+- `e2e/test_account_settings.py::TestRemoveEmailAddress::test_remove_asks_in_a_modal`
 - `e2e/test_form_labels.py`, `e2e/test_form_errors.py`: the general and add-email forms.
 - No e2e test changes the password. Vitest: `frontend/js/accounts/views/AccountPasswordChangeView.test.ts` (the new passwords must match).
 - pytest: `apps/accounts/tests/test_api.py`, `apps/accounts/tests/test_avatar_api.py`

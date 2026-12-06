@@ -9,6 +9,7 @@ import {
   DialogClose,
   VisuallyHidden,
 } from 'reka-ui';
+import { ref } from 'vue';
 
 const props = withDefaults(defineProps<{ open?: boolean; title?: string; size?: '' | 'lg' | 'xl' }>(), {
   open: false,
@@ -22,8 +23,26 @@ function onOpenChange(val: boolean) {
   if (!val) emit('close');
 }
 
+// Fields a person types in. A checkbox, a radio or a file chooser isn't one, so a modal with only those keeps the
+// default: focus on its close button.
+const TEXT_FIELDS = ['text', 'email', 'password', 'search', 'tel', 'url', 'number']
+  .map((type) => `input[type="${type}"]`)
+  .concat(['input:not([type])', 'textarea'])
+  .join(', ');
+
+const body = ref<HTMLElement | null>(null);
+
 function onOpenAutoFocus(event: Event) {
   emit('openAutoFocus', event);
+  if (event.defaultPrevented) return;
+  // A modal with a form starts in its first field, with what's there selected, the way the browser's prompt() did.
+  const field = [...(body.value?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(TEXT_FIELDS) ?? [])].find(
+    (el) => !el.disabled && !el.readOnly,
+  );
+  if (!field) return;
+  event.preventDefault();
+  field.focus();
+  field.select();
 }
 </script>
 
@@ -58,7 +77,7 @@ function onOpenAutoFocus(event: Event) {
             </svg>
           </DialogClose>
         </div>
-        <div class="px-6 py-4 min-h-0 overflow-y-auto">
+        <div ref="body" class="px-6 py-4 min-h-0 overflow-y-auto">
           <slot />
         </div>
         <div
