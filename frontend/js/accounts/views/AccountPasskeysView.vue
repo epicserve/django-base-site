@@ -3,6 +3,8 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import type { components } from '@/api/allauth';
 import AccountLayout from '@/layouts/AccountLayout.vue';
+import AppModal from '@/components/AppModal.vue';
+import ConfirmModal from '@/components/ConfirmModal.vue';
 import FormField from '../components/FormField.vue';
 import { authApi, parseAllauthErrors } from '../api';
 import { ApiError } from '../../utils/api';
@@ -18,6 +20,11 @@ const passwordless = ref(true);
 const errors = ref<Record<string, string[]>>({});
 const loading = ref(true);
 const supported = ref(true);
+const confirmRef = ref<InstanceType<typeof ConfirmModal> | null>(null);
+const renaming = ref<Passkey | null>(null);
+const renameName = ref('');
+const renameErrors = ref<Record<string, string[]>>({});
+const renameSaving = ref(false);
 
 async function load() {
   loading.value = true;
@@ -69,23 +76,50 @@ async function add() {
   }
 }
 
-async function rename(pk: Passkey) {
-  const name = prompt('New name for this passkey?', pk.name);
+function openRename(pk: Passkey) {
+  renaming.value = pk;
+  renameName.value = pk.name;
+  renameErrors.value = {};
+}
 
-  if (!name || name === pk.name) return;
+function closeRename() {
+  renaming.value = null;
+}
+
+async function saveRename() {
+  const pk = renaming.value;
+  const name = renameName.value.trim();
+
+  if (!pk || renameSaving.value) return;
+  if (!name) {
+    renameErrors.value = { name: ['Enter a name.'] };
+    return;
+  }
+  if (name === pk.name) {
+    closeRename();
+    return;
+  }
+  renameSaving.value = true;
   try {
     await authApi.renamePasskey(pk.id, name);
+    closeRename();
     showToast('Passkey renamed.');
     await load();
   } catch (err) {
     if (err instanceof ApiError && err.response.status === 401) {
       router.push({ name: 'account-reauthenticate', query: { next: '/accounts/security/passkeys/' } });
+      return;
     }
+    renameErrors.value =
+      err instanceof ApiError && err.data ? parseAllauthErrors(err.data) : { non_field_errors: ['An error occurred.'] };
+  } finally {
+    renameSaving.value = false;
   }
 }
 
 async function remove(pk: Passkey) {
-  if (!confirm(`Remove the passkey "${pk.name}"?`)) return;
+  const confirmed = await confirmRef.value?.confirm(`Remove the passkey "${pk.name}"?`, 'Remove Passkey');
+  if (!confirmed) return;
   try {
     await authApi.removePasskey(pk.id);
     showToast('Passkey removed.');
@@ -137,7 +171,7 @@ onMounted(() => {
           <button
             type="button"
             class="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-            @click="rename(pk)"
+            @click="openRename(pk)"
           >
             Rename
           </button>
@@ -176,5 +210,31 @@ onMounted(() => {
         {{ loading ? 'Adding…' : 'Add Passkey' }}
       </button>
     </form>
+    <AppModal :open="renaming !== null" title="Rename Passkey" @close="closeRename">
+      <form id="rename-passkey-form" class="space-y-2" @submit.prevent="saveRename">
+        <FormField v-model="renameName" label="Name" :errors="renameErrors.name || []" />
+        <p v-for="e in renameErrors.non_field_errors || []" :key="e" class="text-sm text-red-600 dark:text-red-400">
+          {{ e }}
+        </p>
+      </form>
+      <template #footer>
+        <button
+          type="button"
+          class="cursor-pointer px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+          @click="closeRename"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          form="rename-passkey-form"
+          :disabled="renameSaving"
+          class="cursor-pointer px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
+        >
+          {{ renameSaving ? 'Saving…' : 'Save' }}
+        </button>
+      </template>
+    </AppModal>
+    <ConfirmModal ref="confirmRef" />
   </AccountLayout>
 </template>

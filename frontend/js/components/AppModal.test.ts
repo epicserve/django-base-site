@@ -11,10 +11,10 @@ describe('AppModal', () => {
     document.body.innerHTML = '';
   });
 
-  async function open(props: { title?: string } = {}) {
+  async function open(props: { title?: string } = {}, body = '<p>Body</p>') {
     wrapper = mount(AppModal, {
       props: { open: true, title: 'Edit Team', ...props },
-      slots: { default: '<p>Body</p>' },
+      slots: { default: body },
       attachTo: document.body,
     });
     await nextTick();
@@ -42,6 +42,24 @@ describe('AppModal', () => {
     expect(titleId).toBeTruthy();
     expect(document.getElementById(titleId ?? '')?.textContent?.trim()).toBe('Edit Team');
     expect(dialog?.textContent).toContain('Body');
+  });
+
+  test('starts in its first text field, with its value selected', async () => {
+    // It used to start on the close button, so renaming a passkey took a Tab before typing.
+    await open(
+      {},
+      '<input type="checkbox" /><input type="text" disabled /><input type="text" value="Laptop" /><input />',
+    );
+
+    const field = document.activeElement as HTMLInputElement;
+    expect(field.value).toBe('Laptop');
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 'Laptop'.length]);
+  });
+
+  test('starts on the close button when it has no text field', async () => {
+    await open({}, '<p>Body</p><input type="file" />');
+
+    expect(document.activeElement).toBe(closeButton());
   });
 
   test('emits close when the close button is clicked', async () => {

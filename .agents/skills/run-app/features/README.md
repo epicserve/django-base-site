@@ -29,7 +29,7 @@ Each feature file covers, as far as its feature needs:
 - **Emails land in Mailpit**, sent by the `worker` service. If one never arrives, check `worker` is running (`just doctor` says so). Open the newest message and follow its link with the same browser session.
 - **`wait_for_function` takes a function, not an expression:** `page.wait_for_function("n => window.items.length === n", arg=3)`. The Content-Security-Policy has no `'unsafe-eval'`, so a bare expression string fails.
 - **Labels are Title Case** (see AGENTS.md "UI copy"), so a button is "Send Invite", not "Send invite". Messages, toasts and hints are sentence case, such as "Invitation sent.".
-- **Some actions use the browser's `confirm()` or `prompt()`** (removing an email address, regenerating recovery codes, renaming or removing a passkey). Accept them with `page.once("dialog", ...)` before clicking.
+- **Confirmations are modals, not browser dialogs.** An action that asks first (removing a member, an email address or a passkey, regenerating recovery codes) opens a dialog named after the action, such as "Remove Email Address"; click "OK" inside `get_by_role("dialog")`. Oxlint's `no-alert` rule keeps `confirm()`, `prompt()` and `alert()` out of the SPA.
 - **Keep the browser in the user's timezone.** Give the browser context `timezone_id="America/Chicago"`, the seeded logins' timezone, as `e2e/conftest.py` does. In any other timezone the "Your Timezone Has Changed" modal opens, and its backdrop blocks every click until it's answered ([app-shell.md](app-shell.md)).
 
 ## Cleaning up

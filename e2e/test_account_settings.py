@@ -19,3 +19,31 @@ class TestAccountSettingsOnAPhone:
                 # The tabs used to sit in one row that ran past the window and widened the whole page.
                 width = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
                 assert width[0] <= width[1]
+
+
+class TestRemoveEmailAddress:
+    def test_remove_asks_in_a_modal(self, page: Page, sign_in, user, api_idle):
+        from allauth.account.models import EmailAddress
+
+        from apps.accounts.recipes import make_email_address
+
+        make_email_address(user, "prison.mike@dundermifflin.com")
+        sign_in(user, "/accounts/email/")
+        page.get_by_label("prison.mike@dundermifflin.com").check()
+
+        # It used to ask with the browser's confirm(), which Playwright dismisses, so nothing was removed.
+        page.get_by_role("button", name="Remove", exact=True).click()
+        dialog = page.get_by_role("dialog", name="Remove Email Address")
+        expect(dialog).to_contain_text("Remove prison.mike@dundermifflin.com from your account?")
+
+        dialog.get_by_role("button", name="Cancel").click()
+        expect(dialog).to_be_hidden()
+        api_idle()
+        assert EmailAddress.objects.filter(email="prison.mike@dundermifflin.com").exists()
+
+        page.get_by_role("button", name="Remove", exact=True).click()
+        dialog.get_by_role("button", name="OK").click()
+
+        expect(page.get_by_text("Email removed.", exact=True)).to_be_visible()
+        expect(page.get_by_text("prison.mike@dundermifflin.com")).to_be_hidden()
+        assert list(EmailAddress.objects.filter(user=user).values_list("email", flat=True)) == [user.email]

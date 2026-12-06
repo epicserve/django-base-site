@@ -48,6 +48,37 @@ class TestAddPasskey:
         assert bool(authenticator.wrap().is_passwordless) is passwordless
 
 
+class TestManagePasskeys:
+    def test_rename_and_remove_in_modals(self, page: Page, sign_in, user):
+        # Both used to ask with the browser's prompt() and confirm().
+        sign_in(user, "/accounts/security/passkeys/")
+        _add_passkey(page, passwordless=True)
+        expect(page.get_by_text("Michael's Laptop")).to_be_visible()
+
+        page.get_by_role("button", name="Rename").click()
+        dialog = page.get_by_role("dialog", name="Rename Passkey")
+        name = dialog.get_by_label("Name", exact=True)
+        expect(name).to_have_value("Michael's Laptop")
+        # It opens in the field with the old name selected, so typing replaces it.
+        expect(name).to_be_focused()
+        page.keyboard.type("Scranton Desktop")
+        page.keyboard.press("Enter")
+
+        expect(page.get_by_text("Passkey renamed.", exact=True)).to_be_visible()
+        expect(dialog).to_be_hidden()
+        expect(page.get_by_text("Scranton Desktop")).to_be_visible()
+        assert Authenticator.objects.get(user=user, type=Authenticator.Type.WEBAUTHN).wrap().name == "Scranton Desktop"
+
+        page.get_by_role("button", name="Remove").click()
+        dialog = page.get_by_role("dialog", name="Remove Passkey")
+        expect(dialog).to_contain_text('Remove the passkey "Scranton Desktop"?')
+        dialog.get_by_role("button", name="OK").click()
+
+        expect(page.get_by_text("Passkey removed.", exact=True)).to_be_visible()
+        expect(page.get_by_text("Scranton Desktop")).to_be_hidden()
+        assert not Authenticator.objects.filter(user=user, type=Authenticator.Type.WEBAUTHN).exists()
+
+
 class TestSignInWithAPasskey:
     def test_loads_the_app_context_once(self, page: Page, live_server, sign_in, user):
         # Signing in ends with a full page load, which fetches /api/app-context/ for the new session. The login page

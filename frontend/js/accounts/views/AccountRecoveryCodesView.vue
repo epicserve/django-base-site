@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import AccountLayout from '@/layouts/AccountLayout.vue';
+import ConfirmModal from '@/components/ConfirmModal.vue';
 import { authApi } from '../api';
 import { ApiError } from '../../utils/api';
 import { showToast } from '../../composables/useToast';
@@ -11,6 +12,7 @@ const codes = ref<string[]>([]);
 const unused = ref<string[]>([]);
 const total = ref(0);
 const loading = ref(true);
+const confirmRef = ref<InstanceType<typeof ConfirmModal> | null>(null);
 
 async function load() {
   loading.value = true;
@@ -32,7 +34,11 @@ async function load() {
 }
 
 async function regenerate() {
-  if (!confirm('Generate a new set of recovery codes? Your existing codes will stop working.')) return;
+  const confirmed = await confirmRef.value?.confirm(
+    'Generate a new set of recovery codes? Your existing codes will stop working.',
+    'Regenerate Recovery Codes',
+  );
+  if (!confirmed) return;
   loading.value = true;
   try {
     await authApi.regenerateRecoveryCodes();
@@ -93,5 +99,6 @@ onMounted(load);
         </button>
       </div>
     </div>
+    <ConfirmModal ref="confirmRef" />
   </AccountLayout>
 </template>

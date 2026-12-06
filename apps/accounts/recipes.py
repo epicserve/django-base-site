@@ -59,6 +59,11 @@ def make_user(
     return user
 
 
+def make_email_address(user: User, email: str, *, verified: bool = True) -> EmailAddress:
+    """Add a secondary (not primary) email address to `user`, verified unless `verified=False`."""
+    return EmailAddress.objects.create(user=user, email=email, verified=verified, primary=False)
+
+
 def make_superuser(email: str | None = None, **fields) -> User:
     """Make a staff superuser, otherwise like `make_user`."""
     return make_user(email, is_staff=True, is_superuser=True, **fields)

@@ -12,6 +12,7 @@
   "rules": {
     "no-console": ["error", { "allow": ["warn", "error"] }],
     "no-debugger": "error",
+    "no-alert": "error",
     "no-param-reassign": ["error", { "props": false }],
     "typescript/no-explicit-any": "error"
   }
