@@ -152,14 +152,16 @@ acquire_lock() {
 # taken it, and deleting that one would let two setups choose ports at once. So waiters take turns with a marker only
 # one of them can create, and read the lock again once they hold it. The holder is dead, so it can't release the lock
 # after that read, and no other waiter can delete it, so the lock is still the dead holder's when it's deleted.
+# The marker is a symlink, like the lock, not a directory: uutils' mkdir (Ubuntu 26.04's) can report success to two
+# waiters that race to make the same directory, so both would go on.
 clear_stale_lock() {
     local holder="$1" marker="$lock_path.clearing.$1"
-    mkdir "$marker" 2>/dev/null || return 0
+    ln -sn "$lock_token" "$marker" 2>/dev/null || return 0
     if [ "$(readlink "$lock_path" 2>/dev/null || true)" = "$holder" ]; then
         rm -f "$lock_path"
         warn "Cleared a lock left by a setup that didn't finish: $lock_path"
     fi
-    rmdir "$marker"
+    rm -f "$marker"
 }
 
 release_lock() {

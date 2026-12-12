@@ -6,6 +6,10 @@ it and acting on what it read, which on a loaded CI runner is a normal event: by
 the lock may belong to another setup, so deleting "the stale lock" would let two setups choose the same ports. These
 tests run the real script in throwaway worktrees of a throwaway repository and slow down only the commands that read
 the lock (a `cat` or `readlink` of the lock's path), so that window is wide enough to hit every time.
+
+The slow-read test also makes `mkdir` succeed when the directory is already there. uutils' mkdir, on Ubuntu 26.04
+runners, can do that to two callers racing for the same path, so nothing in the lock may count on mkdir to let only one
+through.
 """
 
 import os
@@ -116,6 +120,8 @@ class TestWorktreeSetupLock:
                 ]
             )
             _make_shim(self.bin_dir, command, body)
+        # As uutils' mkdir can when two calls race: succeed although the directory exists.
+        _make_shim(self.bin_dir, "mkdir", f'exec {shutil.which("mkdir")} -p "$@"')
 
         for round_number in range(ROUNDS):
             worktrees = self._add_worktrees(SETUPS, f"round{round_number}")

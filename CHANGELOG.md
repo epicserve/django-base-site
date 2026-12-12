@@ -1,6 +1,12 @@
 # CHANGELOG
 
 
+## 2026-12-12
+
+### Fixed
+
+* `apps/base/tests/test_worktree_lock.py` failed now and then in CI with `rmdir: failed to remove '…/worktree-setup.lock.clearing.…': No such file or directory`. When a setup finds the lock's holder gone, it takes a marker before clearing the lock, so only one waiter clears it. The marker was a directory made with `mkdir`, and `ubuntu-latest` is now Ubuntu 26.04, whose `mkdir` is uutils'. When two calls race to make the same directory, it can tell both they succeeded (565 of 2000 tries in an `ubuntu:26.04` container; GNU `mkdir`, never), so two waiters cleared at once and the second one's `rmdir` failed. On a Mac or with GNU coreutils it couldn't happen. The marker is now a symlink made with `ln -s`, like the lock, which stays exclusive there. The test now also shims `mkdir` to succeed when the directory exists, so it fails on any machine if the lock counts on `mkdir` again.
+
 ## 2026-11-28
 
 ### Changed
