@@ -137,10 +137,9 @@ migration check, the generated API types check, and `vue-tsc`.)
 
 ### Quick Start with a Coding Agent
 
-The template ships with an `AGENTS.md` and skills under `.agents/skills/` that teach a coding agent such as
-[Claude Code](https://claude.com/claude-code) how to run, test, and extend the project. So the quickest start is to
-describe your project and let an agent set it up. Change the name, directory, and first feature in this example prompt
-to your own:
+The template ships with an `AGENTS.md` and skills under `.agents/skills/` that teach a coding agent how to run,
+test, and extend the project. So the quickest start is to describe your project and let an agent set it up. Change the
+name, directory, and first feature in this example prompt to your own:
 
 ```text
 Start a new Django project called "fieldnotes" in ~/Code/fieldnotes from the Django Base Site
