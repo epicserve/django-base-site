@@ -135,6 +135,33 @@ need [uv](https://docs.astral.sh/uv/) (for `uvx`) and [bun](https://bun.sh/) (fo
 needed for `uvx epicenv` below. (Only the checks that need the project's installed dependencies run in Docker: `ty`, the
 migration check, the generated API types check, and `vue-tsc`.)
 
+### Quick Start with a Coding Agent
+
+The template ships with an `AGENTS.md` and skills under `.agents/skills/` that teach a coding agent such as
+[Claude Code](https://claude.com/claude-code) how to run, test, and extend the project. So the quickest start is to
+describe your project and let an agent set it up. Change the name, directory, and first feature in this example prompt
+to your own:
+
+```text
+Start a new Django project called "fieldnotes" in ~/Code/fieldnotes from the Django Base Site
+template (https://github.com/epicserve/django-base-site).
+
+1. Download scripts/start_new_project from the template's main branch, read it, then run it.
+   It asks for the project slug and the directory (give it an absolute path) on stdin.
+2. In the new project, run `git init` and commit the template as the first commit. Then run
+   `just init` in the background, because it stays attached to the logs. Once the stack is up,
+   run `just seed` and then `just doctor`.
+3. Read the new project's AGENTS.md, then build the first feature the way its "Adding a
+   Feature" section describes: a "Site Visit" scoped to the organization, where members log
+   the date, location, and notes of each visit, with a settings tab to list, add, and edit
+   them.
+4. Run `just verify` and `just test_e2e`, sign in as one of the seeded logins to show me the
+   new page, and commit the feature.
+```
+
+The agent needs the same [requirements](#requirements) installed that you would. To set the project up yourself, use
+the [install script](#quickstart-install-script) or the [manual installation](#manual-installation) below.
+
 ### Quickstart Install Script
 
 Copy and paste the following into your terminal to run the install script:
