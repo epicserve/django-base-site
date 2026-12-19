@@ -21,7 +21,8 @@ Any seeded login. `owner@example.com` has an organization; `user@example.com` ha
 - **Header**, left to right: the site name (a link to `/`), the bell ([notifications.md](notifications.md)), the organization control ([organizations.md](organizations.md)), and the avatar button, "User Menu", that opens the user menu.
 - **User menu:** "Account Settings", the theme buttons ("Light Theme", "Dark Theme", "Auto Theme", with `aria-pressed`) and "Sign Out" for everyone. Staff and superusers get more ([staff.md](staff.md)), and "Debug Toolbar" shows only with DEBUG on.
 - **Small screens:** below Tailwind's `lg` breakpoint, a menu button ("Open Menu" / "Close Menu") replaces the header controls and repeats their items.
-- **Toasts:** bottom right, in the region "Notifications (F8)", for 4 seconds (5 for a new notification).
+- **Toasts:** bottom right, in the region "Notifications (F8)", for 4 seconds (5 for a new notification). One `AppToast` in `App.vue` serves every page, signed in or out.
+- **New version:** after a deploy, an open page shows the toast "A new version is available." with "Reload". It stays until it's used or closed. The page asks `/api/version/` for the build every 5 minutes and whenever the tab is shown again, and compares it with the build it loaded.
 - **404:** the heading "404", "Page Not Found", and "Go Home".
 
 ## Route Guards
@@ -40,14 +41,23 @@ Any seeded login. `owner@example.com` has an organization; `user@example.com` ha
 
 - **The timezone prompt** ("Your Timezone Has Changed", with "Keep Current" and "Update Timezone") opens when the browser's timezone differs from the user's, and its backdrop blocks every click until it's answered. Give the browser context the user's timezone (`timezone_id="America/Chicago"` for a seeded login), as `e2e/conftest.py` does. It doesn't open on guest pages, on the two-factor and reauthentication pages, or while impersonating.
 
+## Seeing the New Version Toast
+
+In development `/api/version/` always answers `dev`, so a rebuild never shows it. Make the endpoint answer with another build instead:
+
+- **Playwright:** after the page loads, `page.route("**/api/version/", ...)` to fulfill `{"version": "app-NEWBUILD.js"}`, then `document.dispatchEvent(new Event('visibilitychange'))` (or install `page.clock` before loading and fast-forward 5 minutes, as the e2e test does).
+- **Chrome by hand:** sign in, open DevTools, and on the Network tab switch to another browser tab and back, so the page calls `version/`. Right-click that request, choose "Override content" (the first time, Chrome asks for a folder to keep overrides in), and change `"dev"` to any other text. Switch tabs away and back again, and the toast appears. Turn off "Enable Local Overrides" on the Sources tab's Overrides pane when done.
+
 ## Cleanup
 
 The theme is kept in the browser's `localStorage`, so a new browser context starts fresh. Answering the timezone prompt with "Update Timezone" changes the user's timezone; see [account-settings.md](account-settings.md) to set it back.
 
 ## Source and Tests
 
-- `frontend/js/App.vue` (which layout wraps a page), `frontend/js/layouts/AppLayout.vue` (the header and menus), `frontend/js/views/HomeView.vue`.
+- `frontend/js/App.vue` (which layout wraps a page, the toast host, and the new version toast), `frontend/js/layouts/AppLayout.vue` (the header and menus), `frontend/js/views/HomeView.vue`.
+- `frontend/js/components/AppToast.vue` and `frontend/js/composables/useToast.ts` (toasts), `frontend/js/composables/useVersionWatcher.ts` (the version poll).
+- `e2e/test_new_version.py::TestNewVersion::test_an_open_page_offers_a_reload_after_a_deploy`
 - `e2e/test_auth.py::TestLogout::test_logout_cancels_the_timezone_check`
 - `e2e/test_avatar.py::TestAvatar::test_upload_and_remove`: the "User Menu" button, with initials and with a photo
 - `e2e/test_scroll.py`, `e2e/test_styles.py`, `e2e/test_content_security_policy.py`
-- Vitest: `frontend/js/utils/routeGuard.test.ts`
+- Vitest: `frontend/js/utils/routeGuard.test.ts`, `frontend/js/App.test.ts`, `frontend/js/components/AppToast.test.ts`, `frontend/js/composables/useVersionWatcher.test.ts`

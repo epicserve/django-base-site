@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
+import AppToast from '@/components/AppToast.vue';
+import { showToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { useAppStore } from '@/stores/app';
 import { pageMounted } from '@/utils/scrollBehavior';
@@ -12,9 +14,22 @@ const route = useRoute();
 // and should not be wrapped in AppLayout even when the user is authenticated.
 const useAppLayout = computed(() => appStore.isAuthenticated && !route.meta?.publicChrome);
 
-function reloadForUpdate() {
-  window.location.reload();
-}
+// Once the version watcher sees a new deploy, offer a reload in a toast that stays until it's used or closed.
+watch(
+  () => appStore.updateAvailable,
+  (available) => {
+    if (!available) return;
+    showToast('A new version is available.', 'info', {
+      duration: Infinity,
+      action: {
+        label: 'Reload',
+        altText: 'Reload the page to get the new version.',
+        onClick: () => window.location.reload(),
+      },
+    });
+  },
+  { immediate: true },
+);
 
 // `<html data-page>` names the path of the page on screen once it has mounted, so an e2e test can wait for a page
 // without knowing what's on it (e2e/test_content_security_policy.py).
@@ -29,18 +44,6 @@ function onPageMounted(path: string) {
     <div class="text-gray-400 dark:text-gray-500">Loading...</div>
   </div>
   <template v-else>
-    <div
-      v-if="appStore.updateAvailable"
-      class="fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-3 bg-indigo-600 px-4 py-2 text-sm text-white shadow"
-    >
-      <span>A new version of the app is available.</span>
-      <button
-        class="cursor-pointer rounded bg-white/15 px-3 py-1 font-medium hover:bg-white/25"
-        @click="reloadForUpdate"
-      >
-        Reload
-      </button>
-    </div>
     <AppLayout v-if="useAppLayout">
       <RouterView v-slot="{ Component, route: r }">
         <Transition name="page" mode="out-in">
@@ -54,6 +57,7 @@ function onPageMounted(path: string) {
       </Transition>
     </RouterView>
   </template>
+  <AppToast />
 </template>
 
 <style scoped>
