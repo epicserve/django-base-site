@@ -3,7 +3,7 @@ import { createApp } from 'vue';
 import { createRouter } from './router';
 import { initAppStore } from './stores/app';
 import { startVersionWatcher } from './composables/useVersionWatcher';
-import { onUnauthorized } from './utils/api';
+import { onAppVersion, onUnauthorized } from './utils/api';
 import { sessionEnded, signInAgainUrl } from './utils/sessionExpiry';
 import App from './App.vue';
 
@@ -14,6 +14,8 @@ const appStore = initAppStore(),
 appStore.contextReady = appStore.fetchContext().catch(() => {
   appStore.loading = false;
 });
+
+onAppVersion((version) => appStore.noteVersion(version));
 
 let signingInAgain = false;
 onUnauthorized((url) => {

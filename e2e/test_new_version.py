@@ -1,11 +1,9 @@
 """
 After a deploy, a page that was already open offers to reload, in a toast that stays until it's used or closed.
 
-The page asks `/api/version/` for the build every 5 minutes. The test answers with a different build, as a deploy
-would, and jumps the page's clock ahead rather than wait for the poll.
+Every `/api/` response names the build in its `X-App-Version` header. Once the page has loaded, the test adds a
+different build to every API response, as a deploy would, and jumps the page's clock to its next notifications poll.
 """
-
-import json
 
 from playwright.sync_api import Page, Route, expect
 
@@ -13,8 +11,9 @@ HEADING = "Hi Michael, let's build something."
 UPDATE_TEXT = "A new version is available."
 
 
-def _answer_with_a_new_build(route: Route):
-    route.fulfill(status=200, content_type="application/json", body=json.dumps({"version": "app-NEWBUILD.js"}))
+def _answer_from_a_new_build(route: Route):
+    response = route.fetch()
+    route.fulfill(response=response, headers={**response.headers, "x-app-version": "app-NEWBUILD.js"})
 
 
 class TestNewVersion:
@@ -23,9 +22,10 @@ class TestNewVersion:
         sign_in(user, "/")
         expect(page.get_by_role("heading", name=HEADING)).to_be_visible()
 
-        page.route("**/api/version/", _answer_with_a_new_build)
-        with page.expect_response("**/api/version/"):
-            page.clock.fast_forward("05:00")
+        page.route("**/api/**", _answer_from_a_new_build)
+        # The bell asks for unread notifications every 20 seconds. Any API call would do.
+        with page.expect_response(lambda response: "/api/notifications/" in response.url):
+            page.clock.fast_forward("00:20")
 
         toasts = page.get_by_role("region", name="Notifications (F8)").get_by_role("listitem")
         toast = toasts.filter(has_text=UPDATE_TEXT)
@@ -34,7 +34,7 @@ class TestNewVersion:
         page.clock.fast_forward("00:10")
         expect(toast).to_be_visible()
 
-        page.unroute("**/api/version/")
+        page.unroute("**/api/**")
         with page.expect_event("load"):
             toast.get_by_role("button", name="Reload").click()
 

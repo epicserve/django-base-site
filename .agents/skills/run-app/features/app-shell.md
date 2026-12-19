@@ -22,7 +22,7 @@ Any seeded login. `owner@example.com` has an organization; `user@example.com` ha
 - **User menu:** "Account Settings", the theme buttons ("Light Theme", "Dark Theme", "Auto Theme", with `aria-pressed`) and "Sign Out" for everyone. Staff and superusers get more ([staff.md](staff.md)), and "Debug Toolbar" shows only with DEBUG on.
 - **Small screens:** below Tailwind's `lg` breakpoint, a menu button ("Open Menu" / "Close Menu") replaces the header controls and repeats their items.
 - **Toasts:** bottom right, in the region "Notifications (F8)", for 4 seconds (5 for a new notification). One `AppToast` in `App.vue` serves every page, signed in or out.
-- **New version:** after a deploy, an open page shows the toast "A new version is available." with "Reload". It stays until it's used or closed. The page asks `/api/version/` for the build every 5 minutes and whenever the tab is shown again, and compares it with the build it loaded.
+- **New version:** after a deploy, an open page shows the toast "A new version is available." with "Reload". It stays until it's used or closed. Every `/api/` response names the build in its `X-App-Version` header (`apps/base/middleware.py`), so any API call, such as the bell's 20-second poll, can reveal a deploy. Pages that make few API calls also ask `/api/version/` every 5 minutes and whenever the tab is shown again.
 - **404:** the heading "404", "Page Not Found", and "Go Home".
 
 ## Route Guards
@@ -43,9 +43,9 @@ Any seeded login. `owner@example.com` has an organization; `user@example.com` ha
 
 ## Seeing the New Version Toast
 
-In development `/api/version/` always answers `dev`, so a rebuild never shows it. Make the endpoint answer with another build instead:
+In development the API always names the build `dev`, so a rebuild never shows it. Make it name another build instead:
 
-- **Playwright:** after the page loads, `page.route("**/api/version/", ...)` to fulfill `{"version": "app-NEWBUILD.js"}`, then `document.dispatchEvent(new Event('visibilitychange'))` (or install `page.clock` before loading and fast-forward 5 minutes, as the e2e test does).
+- **Playwright:** after the page loads, `page.route("**/api/**", ...)` to fulfill each response with an `x-app-version` header of `app-NEWBUILD.js`, then make any API call. The e2e test installs `page.clock` before loading and fast-forwards 20 seconds to the bell's poll.
 - **Chrome by hand:** sign in, open DevTools, and on the Network tab switch to another browser tab and back, so the page calls `version/`. Right-click that request, choose "Override content" (the first time, Chrome asks for a folder to keep overrides in), and change `"dev"` to any other text. Switch tabs away and back again, and the toast appears. Turn off "Enable Local Overrides" on the Sources tab's Overrides pane when done.
 
 ## Cleanup
@@ -55,9 +55,10 @@ The theme is kept in the browser's `localStorage`, so a new browser context star
 ## Source and Tests
 
 - `frontend/js/App.vue` (which layout wraps a page, the toast host, and the new version toast), `frontend/js/layouts/AppLayout.vue` (the header and menus), `frontend/js/views/HomeView.vue`.
-- `frontend/js/components/AppToast.vue` and `frontend/js/composables/useToast.ts` (toasts), `frontend/js/composables/useVersionWatcher.ts` (the version poll).
+- `frontend/js/components/AppToast.vue` and `frontend/js/composables/useToast.ts` (toasts), `frontend/js/composables/useVersionWatcher.ts` (the version poll), `onAppVersion` in `frontend/js/utils/api.ts` (the header), `noteVersion` in `frontend/js/stores/app.ts` (the comparison).
 - `e2e/test_new_version.py::TestNewVersion::test_an_open_page_offers_a_reload_after_a_deploy`
 - `e2e/test_auth.py::TestLogout::test_logout_cancels_the_timezone_check`
 - `e2e/test_avatar.py::TestAvatar::test_upload_and_remove`: the "User Menu" button, with initials and with a photo
 - `e2e/test_scroll.py`, `e2e/test_styles.py`, `e2e/test_content_security_policy.py`
-- Vitest: `frontend/js/utils/routeGuard.test.ts`, `frontend/js/App.test.ts`, `frontend/js/components/AppToast.test.ts`, `frontend/js/composables/useVersionWatcher.test.ts`
+- `apps/base/tests/test_spa_entry.py` (the header)
+- Vitest: `frontend/js/utils/routeGuard.test.ts`, `frontend/js/stores/app.test.ts`, `frontend/js/App.test.ts`, `frontend/js/components/AppToast.test.ts`, `frontend/js/composables/useVersionWatcher.test.ts`

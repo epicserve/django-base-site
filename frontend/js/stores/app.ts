@@ -36,6 +36,11 @@ export interface AppStore {
   hasFeature(key: string): boolean;
   featureValue<Fallback = null>(key: string, fallback?: Fallback | null): FeatureValue | Fallback;
   fetchContext(): Promise<void>;
+  /**
+   * Compare a build the server reports with the one this page loaded, and offer a reload when they differ. The first
+   * one it hears of is the page's own.
+   */
+  noteVersion(version: string | null | undefined): void;
   setUser(user: AppUser | null): void;
   clearUser(): void;
   switchOrg(slug: string): Promise<void>;
@@ -118,17 +123,22 @@ export function initAppStore(): AppStore {
           appStore.signupOpen = data.signupOpen;
           appStore.billing = data.billing;
           appStore.devToolPorts = data.devToolPorts ?? null;
-          if (appStore.version === null) {
-            appStore.version = data.version;
-          } else if (data.version && data.version !== appStore.version) {
-            appStore.updateAvailable = true;
-          }
+          appStore.noteVersion(data.version);
           appStore.loading = false;
         } finally {
           inFlightContext = null;
         }
       })();
       return inFlightContext;
+    },
+
+    noteVersion(version: string | null | undefined) {
+      if (!version || appStore.updateAvailable) return;
+      if (appStore.version === null) {
+        appStore.version = version;
+      } else if (version !== appStore.version) {
+        appStore.updateAvailable = true;
+      }
     },
 
     setUser(user: AppUser | null) {
