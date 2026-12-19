@@ -260,11 +260,12 @@ class Command(BaseCommand):
             self.stdout.write("")
             self.stdout.write("Invites (no email is sent):")
             self.stdout.write("")
-            width = max(len(invite.invitee_email) for invite in invites)
-            for invite in invites:
+            invite_rows = [(invite.invitee_email or "", invite) for invite in invites]
+            width = max(len(email) for email, _ in invite_rows)
+            for email, invite in invite_rows:
                 state = "expired" if invite.is_expired else "pending"
                 url = f"{settings.SITE_URL}{invite.accept_invite_url}"
-                self.stdout.write(f"    {invite.invitee_email.ljust(width)}  {state:<7}  {url}")
+                self.stdout.write(f"    {email.ljust(width)}  {state:<7}  {url}")
 
     def _check(self) -> None:
         """Fail, naming what's missing, unless the logins and organizations `seed` makes exist. Reads only."""
