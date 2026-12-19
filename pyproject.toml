@@ -70,6 +70,18 @@ import-not-found = "ignore"
 not-iterable = "ignore"
 unsupported-operator = "ignore"
 
+# django-stubs 6.1.3 picks its deprecated `null: bool` overload for `ForeignKey(settings.AUTH_USER_MODEL, null=True)`,
+# because ty types `settings.AUTH_USER_MODEL` as `Any`. That's a false positive, so ignore `deprecated` in just the files
+# with such a field. An inline `# ty: ignore` would be reported as unused by django-stubs 6.1.2.
+[[tool.ty.overrides]]
+include = [
+    "apps/notifications/models.py",
+    "apps/notifications/migrations/0001_initial.py",
+    "apps/organizations/models.py",
+    "apps/organizations/migrations/0001_initial.py",
+]
+rules = { deprecated = "ignore" }
+
 [tool.django-stubs]
 django_settings_module = "config.settings.test_runner"
 
@@ -80,6 +92,9 @@ addopts = "--nomigrations --ds config.settings.test_runner --cov-config=config/c
 filterwarnings = [
     # Set the default behavior for warnings to error, so it forces you to look into fixing them
     "error",
+    # fido2 2.3 warns when Fido2Server is built without verify_top_origin. django-allauth builds it without one, so
+    # every passkey request fails under "error". Remove this once django-allauth passes verify_top_origin.
+    "ignore:The default verify_top_origin accepts cross-origin responses:DeprecationWarning",
 ]
 
 [tool.coverage.run]
