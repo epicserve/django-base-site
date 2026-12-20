@@ -17,10 +17,11 @@ def _answer_from_a_new_build(route: Route):
 
 
 class TestNewVersion:
-    def test_an_open_page_offers_a_reload_after_a_deploy(self, page: Page, sign_in, user, org):
+    def test_an_open_page_offers_a_reload_after_a_deploy(self, page: Page, sign_in, user, org, api_idle):
         page.clock.install()
         sign_in(user, "/")
         expect(page.get_by_role("heading", name=HEADING)).to_be_visible()
+        api_idle()
 
         page.route("**/api/**", _answer_from_a_new_build)
         # The bell asks for unread notifications every 20 seconds. Any API call would do.

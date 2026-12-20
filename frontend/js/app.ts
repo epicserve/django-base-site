@@ -11,10 +11,6 @@ const appStore = initAppStore(),
   app = createApp(App),
   router = createRouter(appStore);
 
-appStore.contextReady = appStore.fetchContext().catch(() => {
-  appStore.loading = false;
-});
-
 onAppVersion((version) => appStore.noteVersion(version));
 
 let signingInAgain = false;
@@ -24,6 +20,10 @@ onUnauthorized((url) => {
   // not a router push, so nothing from the ended session lingers, including any error toast from the failed call.
   signingInAgain = true;
   window.location.assign(signInAgainUrl(router.currentRoute.value.fullPath));
+});
+
+appStore.contextReady = appStore.fetchContext().catch(() => {
+  appStore.loading = false;
 });
 
 app.use(router);

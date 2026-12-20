@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
 import { InformationCircleIcon } from '@heroicons/vue/20/solid';
-import { ToastAction, ToastProvider, ToastRoot, ToastTitle, ToastViewport } from 'reka-ui';
+import { ToastAction, ToastClose, ToastProvider, ToastRoot, ToastTitle, ToastViewport } from 'reka-ui';
 import {
   setToastRef,
   type ToastAction as ToastActionOptions,
@@ -32,11 +32,6 @@ function addToast(message: string, type: ToastType = 'success', { duration = 400
     action,
     open: true,
   });
-}
-
-function closeToast(id: number) {
-  const toast = toasts.value.find((t) => t.id === id);
-  if (toast) toast.open = false;
 }
 
 function removeToast(id: number) {
@@ -105,18 +100,20 @@ onUnmounted(() => setToastRef(null));
           {{ toast.action.label }}
         </button>
       </ToastAction>
-      <button
-        type="button"
-        aria-label="Close"
-        class="cursor-pointer shrink-0 rounded p-0.5 text-gray-400 opacity-0 transition hover:text-gray-600 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-gray-200"
-        @click="closeToast(toast.id)"
-      >
-        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-          <path
-            d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
-          />
-        </svg>
-      </button>
+      <ToastClose as-child>
+        <button
+          type="button"
+          aria-label="Close"
+          class="cursor-pointer shrink-0 rounded p-0.5 text-gray-400 transition hover:text-gray-600 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-gray-200"
+          :class="Number.isFinite(toast.duration) ? 'opacity-0 [@media(hover:none)]:opacity-100' : 'opacity-100'"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
+            />
+          </svg>
+        </button>
+      </ToastClose>
     </ToastRoot>
 
     <ToastViewport class="fixed bottom-4 right-4 z-50 flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2 outline-none" />

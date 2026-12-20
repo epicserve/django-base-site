@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { showToast } from '@/composables/useToast';
+import { clearWaitingToasts, showToast } from '@/composables/useToast';
 import AppToast from './AppToast.vue';
 
 describe('AppToast', () => {
@@ -14,6 +14,7 @@ describe('AppToast', () => {
   afterEach(() => {
     wrapper?.unmount();
     wrapper = undefined;
+    clearWaitingToasts();
     vi.useRealTimers();
   });
 
@@ -46,7 +47,11 @@ describe('AppToast', () => {
     await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
     expect(toasts()[0]?.getAttribute('data-state')).toBe('open');
 
-    button('Close')?.click();
+    const close = button('Close');
+    expect(close?.classList.contains('opacity-100')).toBe(true);
+    expect(close?.hasAttribute('data-reka-toast-announce-exclude')).toBe(true);
+
+    close?.click();
     await flushPromises();
     expect(toasts()).toEqual([]);
   });
@@ -84,8 +89,8 @@ describe('AppToast', () => {
     showToast('Team created.');
     await flushPromises();
 
-    expect([...document.querySelectorAll('li.toast-root button')].map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Close',
-    ]);
+    const buttons = [...document.querySelectorAll('li.toast-root button')];
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Close']);
+    expect(buttons[0]?.classList.contains('opacity-0')).toBe(true);
   });
 });

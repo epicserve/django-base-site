@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
+import { clearWaitingToasts } from '@/composables/useToast';
 import { initAppStore, type AppStore } from '@/stores/app';
 import App from './App.vue';
 
@@ -18,6 +19,7 @@ describe('App update toast', () => {
   afterEach(() => {
     wrapper?.unmount();
     wrapper = undefined;
+    clearWaitingToasts();
     vi.restoreAllMocks();
   });
 

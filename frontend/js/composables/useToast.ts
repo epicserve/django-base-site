@@ -33,6 +33,10 @@ export function setToastRef(instance: ToastHost | null) {
   for (const toast of toasts) instance.addToast(...toast);
 }
 
+export function clearWaitingToasts() {
+  waiting = [];
+}
+
 export function showToast(message: string, type: ToastType = 'success', options: ToastOptions = {}) {
   if (toastRef.value) {
     toastRef.value.addToast(message, type, options);
