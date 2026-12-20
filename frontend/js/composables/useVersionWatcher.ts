@@ -3,16 +3,17 @@ import { api, unwrap } from '@/utils/api';
 
 const POLL_INTERVAL_MS = 5 * 60 * 1000;
 
+/**
+ * Ask the server for its build every 5 minutes and whenever the tab is shown again. Every `/api/` response already names
+ * the build in a header (see `onAppVersion` in `utils/api.ts`), so this covers pages that make few API calls, such as
+ * the signed-out ones.
+ */
 export function startVersionWatcher(appStore: AppStore): () => void {
   async function check() {
     if (appStore.updateAvailable) return;
     try {
       const data = await unwrap(api.GET('/api/version/'));
-      if (!appStore.version) {
-        appStore.version = data.version;
-      } else if (data.version && data.version !== appStore.version) {
-        appStore.updateAvailable = true;
-      }
+      appStore.noteVersion(data.version);
     } catch {
       // Network blips shouldn't spam the console; next tick will retry.
     }

@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import { ChevronLeftIcon } from '@heroicons/vue/20/solid';
 import BillingCycleToggle from '@/components/billing/BillingCycleToggle.vue';
 import PlanCard from '@/components/billing/PlanCard.vue';
-import AppToast from '@/components/AppToast.vue';
 import { useBilling, type BillingCycle } from '@/composables/useBilling';
 import { showToast } from '@/composables/useToast';
 import { useAppStore } from '@/stores/app';
@@ -162,6 +161,4 @@ const hasSubscription = computed(() => !!billing.subscription.value?.status);
       />
     </div>
   </main>
-
-  <AppToast />
 </template>

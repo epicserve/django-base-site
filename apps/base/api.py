@@ -9,7 +9,7 @@ from ninja.pagination import paginate
 
 from apps.accounts.models import User
 from apps.base.schemas import AppContextOut, ImpersonateUserOut, MessageOut, StaffUserOut, VersionOut
-from apps.base.templatetags.vite import _get_manifest, vite_settings
+from apps.base.version import get_app_version
 from apps.billing.access import org_billing_summary
 from apps.notifications.services import notify
 from apps.organizations.models import Organization, OrganizationMember
@@ -27,20 +27,9 @@ router = Router(tags=["app"])
 IMPERSONATION_BANNER_HIDDEN_KEY = "impersonation_banner_hidden"
 
 
-def _get_app_version() -> str:
-    if vite_settings.VITE_DEV_MODE is True:
-        return "dev"
-    try:
-        manifest = _get_manifest()
-    except (FileNotFoundError, ValueError):
-        return "unknown"
-    entry = manifest.get("js/app.ts") or {}
-    return entry.get("file", "unknown")
-
-
 @router.get("/version/", auth=None, response=VersionOut)
 def get_version(request):
-    return {"version": _get_app_version()}
+    return {"version": get_app_version()}
 
 
 @router.get("/app-context/", auth=None, response=AppContextOut)
@@ -55,7 +44,7 @@ def app_context(request):
             "siteName": getattr(settings, "SITE_NAME", ""),
             "instance": getattr(settings, "INSTANCE", ""),
             "signupOpen": getattr(settings, "ACCOUNT_SIGNUP_OPEN", False),
-            "version": _get_app_version(),
+            "version": get_app_version(),
             "billing": org_billing_summary(None),
         }
 
@@ -106,7 +95,7 @@ def app_context(request):
         "instance": getattr(settings, "INSTANCE", ""),
         "debug": settings.DEBUG,
         "signupOpen": getattr(settings, "ACCOUNT_SIGNUP_OPEN", False),
-        "version": _get_app_version(),
+        "version": get_app_version(),
         "billing": org_billing_summary(org_instance),
         "devToolPorts": (
             {"mailpit": settings.MAILPIT_PORT, "silo_console": settings.SILO_CONSOLE_PORT}

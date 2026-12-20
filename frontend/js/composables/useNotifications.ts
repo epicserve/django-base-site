@@ -35,7 +35,7 @@ function announceNew(results: Notification[]) {
   const arrived = results.filter((n) => !seenUnreadIds.has(n.id));
   arrived.forEach((n) => {
     seenUnreadIds.add(n.id);
-    showToast(n.title, 'success', 5000);
+    showToast(n.title, 'success', { duration: 5000 });
   });
   if (arrived.length) changeCount.value += 1;
 }

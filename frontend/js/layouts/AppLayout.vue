@@ -2,7 +2,6 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import ThemeToggle from '@/components/ThemeToggle.vue';
-import AppToast from '@/components/AppToast.vue';
 import AppNotificationBell from '@/components/AppNotificationBell.vue';
 import TimezoneDetectModal from '@/components/TimezoneDetectModal.vue';
 import ImpersonationBanner from '@/components/ImpersonationBanner.vue';
@@ -517,6 +516,5 @@ onUnmounted(() => {
     <slot />
   </main>
 
-  <AppToast />
   <TimezoneDetectModal />
 </template>

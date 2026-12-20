@@ -6,8 +6,8 @@ from django.conf import settings
 
 import pytest
 
-from apps.base.api import _get_app_version
 from apps.base.templatetags.vite import _get_manifest
+from apps.base.version import get_app_version
 
 # The entry's path under frontend/, which is also its key in Vite's manifest.
 SPA_ENTRY = "js/app.ts"
@@ -38,4 +38,17 @@ class TestAppVersion:
         _get_manifest.cache_clear()
 
     def test_reads_the_entry_from_the_manifest(self):
-        assert _get_app_version() == "app-abc123.js"
+        assert get_app_version() == "app-abc123.js"
+
+    def test_every_api_response_names_the_build(self, client, subtests):
+        # The SPA reads the header from any API call, so a failed one counts too.
+        for path, status in (("/api/version/", 200), ("/api/notifications/", 401)):
+            with subtests.test(path=path):
+                response = client.get(path)
+                assert response.status_code == status
+                assert response["X-App-Version"] == "app-abc123.js"
+
+    def test_other_responses_leave_it_out(self, client):
+        response = client.get("/-/alive/")
+        assert response.status_code == 200
+        assert "X-App-Version" not in response

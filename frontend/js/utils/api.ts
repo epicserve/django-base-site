@@ -68,6 +68,16 @@ export function onUnauthorized(handler: (url: string) => void) {
   unauthorizedHandler = handler;
 }
 
+let appVersionHandler: ((version: string) => void) | null = null;
+
+/**
+ * Call `handler` with the build named in each response's `X-App-Version` header, which the server sets on every `/api/`
+ * response. `app.ts` passes it to `appStore.noteVersion()`, so any API call can reveal a deploy.
+ */
+export function onAppVersion(handler: (version: string) => void) {
+  appVersionHandler = handler;
+}
+
 const csrfAndErrors: Middleware = {
   onRequest({ request }) {
     const token = getCSRFToken();
@@ -76,6 +86,8 @@ const csrfAndErrors: Middleware = {
     return request;
   },
   async onResponse({ request, response }) {
+    const version = response.headers.get('X-App-Version');
+    if (version) appVersionHandler?.(version);
     if (response.status === 401) unauthorizedHandler?.(request.url);
     if (!response.ok) throw new ApiError(response, await readJson(response));
     return undefined;

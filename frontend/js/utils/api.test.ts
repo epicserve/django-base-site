@@ -91,3 +91,50 @@ describe('data-api-pending', () => {
     expect(pending()).toBe('0');
   });
 });
+
+describe('onAppVersion', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  async function apiAnswering(response: () => Response) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => response()),
+    );
+    vi.resetModules();
+    const module = await import('./api'),
+      versions: string[] = [];
+    module.onAppVersion((version) => versions.push(version));
+    return { api: module.api, versions };
+  }
+
+  test('hands on the build named in a response', async () => {
+    const { api, versions } = await apiAnswering(
+      () => new Response('{}', { headers: { 'X-App-Version': 'app-NEWBUILD.js' } }),
+    );
+
+    await api.GET('/api/app-context/');
+
+    expect(versions).toEqual(['app-NEWBUILD.js']);
+  });
+
+  test('hands it on from a failed call too', async () => {
+    const { api, versions } = await apiAnswering(
+      () => new Response(null, { status: 403, headers: { 'X-App-Version': 'app-NEWBUILD.js' } }),
+    );
+
+    await expect(api.GET('/api/app-context/')).rejects.toThrow('HTTP 403');
+
+    expect(versions).toEqual(['app-NEWBUILD.js']);
+  });
+
+  test('does nothing for a response without the header', async () => {
+    const { api, versions } = await apiAnswering(() => new Response('{}'));
+
+    await api.GET('/api/app-context/');
+
+    expect(versions).toEqual([]);
+  });
+});

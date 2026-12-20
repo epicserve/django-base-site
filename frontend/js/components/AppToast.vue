@@ -1,20 +1,27 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-import { ToastProvider, ToastRoot, ToastTitle, ToastViewport } from 'reka-ui';
-import { setToastRef, type ToastType } from '../composables/useToast';
+import { InformationCircleIcon } from '@heroicons/vue/20/solid';
+import { ToastAction, ToastClose, ToastProvider, ToastRoot, ToastTitle, ToastViewport } from 'reka-ui';
+import {
+  setToastRef,
+  type ToastAction as ToastActionOptions,
+  type ToastOptions,
+  type ToastType,
+} from '../composables/useToast';
 
 interface Toast {
   id: number;
   message: string;
   type: ToastType;
   duration: number;
+  action?: ToastActionOptions;
   open: boolean;
 }
 
 const toasts = ref<Toast[]>([]);
 let nextId = 0;
 
-function addToast(message: string, type: ToastType = 'success', duration = 4000) {
+function addToast(message: string, type: ToastType = 'success', { duration = 4000, action }: ToastOptions = {}) {
   const id = nextId;
   nextId += 1;
   toasts.value.push({
@@ -22,13 +29,9 @@ function addToast(message: string, type: ToastType = 'success', duration = 4000)
     message,
     type,
     duration,
+    action,
     open: true,
   });
-}
-
-function closeToast(id: number) {
-  const toast = toasts.value.find((t) => t.id === id);
-  if (toast) toast.open = false;
 }
 
 function removeToast(id: number) {
@@ -70,6 +73,11 @@ onUnmounted(() => setToastRef(null));
           clip-rule="evenodd"
         />
       </svg>
+      <InformationCircleIcon
+        v-else-if="toast.type === 'info'"
+        class="mt-0.5 h-5 w-5 shrink-0 text-indigo-500 dark:text-indigo-400"
+        aria-hidden="true"
+      />
       <svg v-else class="mt-0.5 h-5 w-5 shrink-0 text-green-500" viewBox="0 0 20 20" fill="currentColor">
         <path
           fill-rule="evenodd"
@@ -83,16 +91,29 @@ onUnmounted(() => setToastRef(null));
       <ToastTitle class="flex-1 pt-0.5 font-medium text-gray-900 dark:text-gray-100">
         {{ toast.message }}
       </ToastTitle>
-      <button
-        class="cursor-pointer shrink-0 rounded p-0.5 text-gray-400 opacity-0 transition hover:text-gray-600 group-hover:opacity-100 dark:hover:text-gray-200"
-        @click="closeToast(toast.id)"
-      >
-        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-          <path
-            d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
-          />
-        </svg>
-      </button>
+      <ToastAction v-if="toast.action" :alt-text="toast.action.altText" as-child>
+        <button
+          type="button"
+          class="-my-0.5 shrink-0 cursor-pointer rounded-md bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          @click="toast.action.onClick()"
+        >
+          {{ toast.action.label }}
+        </button>
+      </ToastAction>
+      <ToastClose as-child>
+        <button
+          type="button"
+          aria-label="Close"
+          class="cursor-pointer shrink-0 rounded p-0.5 text-gray-400 transition hover:text-gray-600 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-gray-200"
+          :class="Number.isFinite(toast.duration) ? 'opacity-0 [@media(hover:none)]:opacity-100' : 'opacity-100'"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
+            />
+          </svg>
+        </button>
+      </ToastClose>
     </ToastRoot>
 
     <ToastViewport class="fixed bottom-4 right-4 z-50 flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2 outline-none" />
