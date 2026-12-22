@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
-import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
+import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import type { components } from '@/api/schema';
 import { api, parseErrors, unwrap } from '@/utils/api';
 import { startImpersonating } from '@/utils/hijack';
@@ -218,7 +218,7 @@ function onRowKeydown(e: KeyboardEvent, index: number) {
             aria-label="Previous Page"
             @click="gotoPage(page - 1)"
           >
-            <ChevronLeftIcon class="h-4 w-4" />
+            <ChevronLeft class="h-4 w-4" aria-hidden="true" />
           </button>
           <span class="px-1">Page {{ page }} of {{ numPages }}</span>
           <button
@@ -228,7 +228,7 @@ function onRowKeydown(e: KeyboardEvent, index: number) {
             aria-label="Next Page"
             @click="gotoPage(page + 1)"
           >
-            <ChevronRightIcon class="h-4 w-4" />
+            <ChevronRight class="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>

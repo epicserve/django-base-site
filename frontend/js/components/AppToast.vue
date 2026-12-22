@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-import { InformationCircleIcon } from '@heroicons/vue/20/solid';
+import { CircleCheck, CircleX, Info, X } from '@lucide/vue';
 import { ToastAction, ToastClose, ToastProvider, ToastRoot, ToastTitle, ToastViewport } from 'reka-ui';
 import {
   setToastRef,
@@ -57,37 +57,13 @@ onUnmounted(() => setToastRef(null));
         }
       "
     >
-      <svg
-        v-if="toast.type === 'error'"
-        class="mt-0.5 h-5 w-5 shrink-0 text-red-500"
-        viewBox="0 0 20 20"
-        fill="currentColor"
-      >
-        <path
-          fill-rule="evenodd"
-          :d="
-            'M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0' +
-            ' 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0' +
-            ' 00-1.06-1.06L10 8.94 8.28 7.22z'
-          "
-          clip-rule="evenodd"
-        />
-      </svg>
-      <InformationCircleIcon
+      <CircleX v-if="toast.type === 'error'" class="mt-0.5 h-5 w-5 shrink-0 text-red-500" aria-hidden="true" />
+      <Info
         v-else-if="toast.type === 'info'"
         class="mt-0.5 h-5 w-5 shrink-0 text-indigo-500 dark:text-indigo-400"
         aria-hidden="true"
       />
-      <svg v-else class="mt-0.5 h-5 w-5 shrink-0 text-green-500" viewBox="0 0 20 20" fill="currentColor">
-        <path
-          fill-rule="evenodd"
-          :d="
-            'M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483' +
-            ' 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z'
-          "
-          clip-rule="evenodd"
-        />
-      </svg>
+      <CircleCheck v-else class="mt-0.5 h-5 w-5 shrink-0 text-green-500" aria-hidden="true" />
       <ToastTitle class="flex-1 pt-0.5 font-medium text-gray-900 dark:text-gray-100">
         {{ toast.message }}
       </ToastTitle>
@@ -107,11 +83,7 @@ onUnmounted(() => setToastRef(null));
           class="cursor-pointer shrink-0 rounded p-0.5 text-gray-400 transition hover:text-gray-600 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-gray-200"
           :class="Number.isFinite(toast.duration) ? 'opacity-0 [@media(hover:none)]:opacity-100' : 'opacity-100'"
         >
-          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path
-              d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
-            />
-          </svg>
+          <X class="h-4 w-4" aria-hidden="true" />
         </button>
       </ToastClose>
     </ToastRoot>

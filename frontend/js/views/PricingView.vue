@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { ChevronLeftIcon } from '@heroicons/vue/20/solid';
+import { ChevronLeft } from '@lucide/vue';
 import BillingCycleToggle from '@/components/billing/BillingCycleToggle.vue';
 import PlanCard from '@/components/billing/PlanCard.vue';
 import { useBilling, type BillingCycle } from '@/composables/useBilling';
@@ -66,7 +66,7 @@ const hasSubscription = computed(() => !!billing.subscription.value?.status);
           class="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
           :to="backLink.to"
         >
-          <ChevronLeftIcon class="h-4 w-4" />
+          <ChevronLeft class="h-4 w-4" aria-hidden="true" />
           {{ backLink.label }}
         </RouterLink>
       </div>

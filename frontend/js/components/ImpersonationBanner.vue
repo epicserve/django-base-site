@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { XMarkIcon } from '@heroicons/vue/20/solid';
+import { X } from '@lucide/vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import { useAppStore } from '@/stores/app';
 import { api, unwrap } from '@/utils/api';
@@ -59,7 +59,7 @@ async function hide() {
               title="Hide until you impersonate someone again"
               @click="hide"
             >
-              <XMarkIcon class="h-4 w-4" aria-hidden="true" />
+              <X class="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>

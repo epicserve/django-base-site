@@ -285,5 +285,5 @@ Copy `apps/teams/` (about 190 lines): an organization-scoped model, its admin, a
 ## Key Dependencies
 
 - **Backend**: Django 6, django-allauth[mfa] (with fido2 for WebAuthn), django-ninja, django-hijack, Pillow, Celery, Redis, PostgreSQL 17, gunicorn, WhiteNoise, django-storages + boto3, django-ses, django-alive, django-maintenance-mode, sentry-sdk.
-- **Frontend**: Vue 3, Vue Router 5, Tailwind v4, Vite 8, bun, openapi-fetch, @heroicons/vue, vue-advanced-cropper, reka-ui (modal/toast primitives).
+- **Frontend**: Vue 3, Vue Router 5, Tailwind v4, Vite 8, bun, openapi-fetch, @lucide/vue, vue-advanced-cropper, reka-ui (modal/toast primitives).
 - **Development**: Docker, pytest, pytest-playwright, pyotp, Ruff, Ty, Oxlint, Oxfmt, djLint, TypeScript, vue-tsc, openapi-typescript.

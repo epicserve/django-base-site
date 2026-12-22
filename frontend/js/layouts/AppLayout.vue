@@ -14,19 +14,22 @@ import { orgSettingsTabs } from '@/utils/orgSettings';
 import { stopImpersonating } from '@/utils/hijack';
 import { isDebugToolbarOn, toggleDebugToolbar } from '@/utils/debugToolbar';
 import {
-  Cog6ToothIcon,
-  ArrowsRightLeftIcon,
-  PlusCircleIcon,
-  UserCircleIcon,
-  ArrowRightOnRectangleIcon,
-  WrenchScrewdriverIcon,
-  XCircleIcon,
-  UserGroupIcon,
-  EnvelopeIcon,
-  InboxIcon,
-  CircleStackIcon,
-  BugAntIcon,
-} from '@heroicons/vue/24/outline';
+  ArrowLeftRight,
+  Bug,
+  ChevronDown,
+  CirclePlus,
+  CircleUser,
+  CircleX,
+  Database,
+  Inbox,
+  LogOut,
+  Mail,
+  Menu,
+  Settings,
+  Users,
+  Wrench,
+  X,
+} from '@lucide/vue';
 
 const appStore = useAppStore();
 // The org menu's Settings link opens the first settings tab the user's role lets them open.
@@ -108,16 +111,7 @@ onUnmounted(() => {
                   @click.stop="toggleOrgDropdown"
                 >
                   {{ appStore.org.name }}
-                  <svg
-                    class="h-4 w-4 text-gray-400"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                  </svg>
+                  <ChevronDown class="h-4 w-4 text-gray-400" aria-hidden="true" />
                 </button>
                 <div
                   v-show="orgDropdownOpen"
@@ -129,7 +123,7 @@ onUnmounted(() => {
                     :to="{ name: firstSettingsTab.name, params: { slug: appStore.org.slug } }"
                     @click="closeAllDropdowns"
                   >
-                    <Cog6ToothIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                    <Settings class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                     Settings
                   </RouterLink>
                   <div v-if="firstSettingsTab" class="my-1 border-t border-gray-100 dark:border-gray-700" />
@@ -139,7 +133,7 @@ onUnmounted(() => {
                     :to="{ name: 'org-switch' }"
                     @click="closeAllDropdowns"
                   >
-                    <ArrowsRightLeftIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                    <ArrowLeftRight class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                     Switch Organization
                   </RouterLink>
                   <RouterLink
@@ -147,7 +141,7 @@ onUnmounted(() => {
                     :to="{ name: 'org-create' }"
                     @click="closeAllDropdowns"
                   >
-                    <PlusCircleIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                    <CirclePlus class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                     Create Organization
                   </RouterLink>
                 </div>
@@ -158,7 +152,7 @@ onUnmounted(() => {
                 class="cursor-pointer flex items-center gap-1.5 rounded-md border border-dashed border-gray-300 px-3 py-1.5 text-sm text-gray-500 hover:border-gray-400 hover:bg-gray-50 hover:text-gray-700 dark:border-gray-600 dark:text-gray-400 dark:hover:border-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
                 :to="{ name: 'org-switch' }"
               >
-                <ArrowsRightLeftIcon class="h-4 w-4" />
+                <ArrowLeftRight class="h-4 w-4" aria-hidden="true" />
                 Switch Organization
               </RouterLink>
             </template>
@@ -167,7 +161,7 @@ onUnmounted(() => {
                 class="cursor-pointer flex items-center gap-1.5 rounded-md border border-dashed border-gray-300 px-3 py-1.5 text-sm text-gray-500 hover:border-gray-400 hover:bg-gray-50 hover:text-gray-700 dark:border-gray-600 dark:text-gray-400 dark:hover:border-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
                 :to="{ name: 'org-create' }"
               >
-                <PlusCircleIcon class="h-4 w-4" />
+                <CirclePlus class="h-4 w-4" aria-hidden="true" />
                 Create Organization
               </RouterLink>
             </template>
@@ -201,7 +195,7 @@ onUnmounted(() => {
                   :to="{ name: 'account-general' }"
                   @click="closeAllDropdowns"
                 >
-                  <UserCircleIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                  <CircleUser class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                   Account Settings
                 </RouterLink>
                 <ThemeToggle />
@@ -211,7 +205,7 @@ onUnmounted(() => {
                   :to="{ name: 'logout' }"
                   @click="closeAllDropdowns"
                 >
-                  <ArrowRightOnRectangleIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                  <LogOut class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                   Sign Out
                 </RouterLink>
                 <template
@@ -225,7 +219,7 @@ onUnmounted(() => {
                     class="cursor-pointer flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                     href="/admin/"
                   >
-                    <WrenchScrewdriverIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                    <Wrench class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                     Django Admin
                   </a>
                   <button
@@ -234,7 +228,7 @@ onUnmounted(() => {
                     class="w-full text-left cursor-pointer flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                     @click="stopImpersonating"
                   >
-                    <XCircleIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                    <CircleX class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                     Stop Impersonating
                   </button>
                   <RouterLink
@@ -243,7 +237,7 @@ onUnmounted(() => {
                     :to="{ name: 'impersonate' }"
                     @click="closeAllDropdowns"
                   >
-                    <UserGroupIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                    <Users class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                     Impersonate User
                   </RouterLink>
                   <RouterLink
@@ -252,7 +246,7 @@ onUnmounted(() => {
                     :to="{ name: 'test-notifications' }"
                     @click="closeAllDropdowns"
                   >
-                    <EnvelopeIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                    <Mail class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                     Test Notifications
                   </RouterLink>
                   <template v-if="appStore.user.is_superuser && appStore.instance !== 'prod' && devToolUrls">
@@ -262,7 +256,7 @@ onUnmounted(() => {
                       target="_blank"
                       rel="noopener"
                     >
-                      <InboxIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                      <Inbox class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                       Mailpit
                     </a>
                     <a
@@ -271,7 +265,7 @@ onUnmounted(() => {
                       target="_blank"
                       rel="noopener"
                     >
-                      <CircleStackIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                      <Database class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                       Silo Admin
                     </a>
                   </template>
@@ -283,7 +277,7 @@ onUnmounted(() => {
                     class="w-full text-left cursor-pointer flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                     @click="toggleDebugToolbar"
                   >
-                    <BugAntIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                    <Bug class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
                     Debug Toolbar
                     <span class="ml-auto text-xs text-gray-400 dark:text-gray-500">{{
                       debugToolbarOn ? 'On' : 'Off'
@@ -302,28 +296,8 @@ onUnmounted(() => {
               :aria-expanded="mobileMenuOpen"
               @click.stop="toggleMobileMenu"
             >
-              <svg
-                v-if="!mobileMenuOpen"
-                class="h-6 w-6"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-              </svg>
-              <svg
-                v-else
-                class="h-6 w-6"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-              </svg>
+              <Menu v-if="!mobileMenuOpen" class="h-6 w-6" aria-hidden="true" />
+              <X v-else class="h-6 w-6" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -370,7 +344,7 @@ onUnmounted(() => {
             :to="{ name: firstSettingsTab.name, params: { slug: appStore.org.slug } }"
             @click="closeAllDropdowns"
           >
-            <Cog6ToothIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <Settings class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Settings
           </RouterLink>
           <RouterLink
@@ -379,7 +353,7 @@ onUnmounted(() => {
             :to="{ name: 'org-switch' }"
             @click="closeAllDropdowns"
           >
-            <ArrowsRightLeftIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <ArrowLeftRight class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Switch Organization
           </RouterLink>
           <RouterLink
@@ -387,7 +361,7 @@ onUnmounted(() => {
             :to="{ name: 'org-create' }"
             @click="closeAllDropdowns"
           >
-            <PlusCircleIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <CirclePlus class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Create Organization
           </RouterLink>
         </template>
@@ -397,7 +371,7 @@ onUnmounted(() => {
             :to="{ name: 'org-switch' }"
             @click="closeAllDropdowns"
           >
-            <ArrowsRightLeftIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <ArrowLeftRight class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Switch Organization
           </RouterLink>
         </template>
@@ -407,7 +381,7 @@ onUnmounted(() => {
             :to="{ name: 'org-create' }"
             @click="closeAllDropdowns"
           >
-            <PlusCircleIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <CirclePlus class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Create Organization
           </RouterLink>
         </template>
@@ -420,7 +394,7 @@ onUnmounted(() => {
           :to="{ name: 'account-general' }"
           @click="closeAllDropdowns"
         >
-          <UserCircleIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+          <CircleUser class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
           Account Settings
         </RouterLink>
         <ThemeToggle />
@@ -429,7 +403,7 @@ onUnmounted(() => {
           :to="{ name: 'logout' }"
           @click="closeAllDropdowns"
         >
-          <ArrowRightOnRectangleIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+          <LogOut class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
           Sign Out
         </RouterLink>
 
@@ -443,7 +417,7 @@ onUnmounted(() => {
             class="cursor-pointer flex items-center gap-2 rounded px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
             href="/admin/"
           >
-            <WrenchScrewdriverIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <Wrench class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Django Admin
           </a>
           <button
@@ -452,7 +426,7 @@ onUnmounted(() => {
             class="w-full text-left cursor-pointer flex items-center gap-2 rounded px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
             @click="stopImpersonating"
           >
-            <XCircleIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <CircleX class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Stop Impersonating
           </button>
           <RouterLink
@@ -461,7 +435,7 @@ onUnmounted(() => {
             :to="{ name: 'impersonate' }"
             @click="closeAllDropdowns"
           >
-            <UserGroupIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <Users class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Impersonate User
           </RouterLink>
           <RouterLink
@@ -470,7 +444,7 @@ onUnmounted(() => {
             :to="{ name: 'test-notifications' }"
             @click="closeAllDropdowns"
           >
-            <EnvelopeIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <Mail class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Test Notifications
           </RouterLink>
           <template v-if="appStore.user.is_superuser && appStore.instance !== 'prod' && devToolUrls">
@@ -480,7 +454,7 @@ onUnmounted(() => {
               target="_blank"
               rel="noopener"
             >
-              <InboxIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+              <Inbox class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
               Mailpit
             </a>
             <a
@@ -489,7 +463,7 @@ onUnmounted(() => {
               target="_blank"
               rel="noopener"
             >
-              <CircleStackIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+              <Database class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
               Silo Admin
             </a>
           </template>
@@ -503,7 +477,7 @@ onUnmounted(() => {
             class="w-full text-left cursor-pointer flex items-center gap-2 rounded px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
             @click="toggleDebugToolbar"
           >
-            <BugAntIcon class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <Bug class="h-4 w-4 text-gray-400 dark:text-gray-500" aria-hidden="true" />
             Debug Toolbar
             <span class="ml-auto text-xs text-gray-400 dark:text-gray-500">{{ debugToolbarOn ? 'On' : 'Off' }}</span>
           </button>

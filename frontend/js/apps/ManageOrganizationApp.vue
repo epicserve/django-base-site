@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { ArrowPathIcon, UserMinusIcon, EnvelopeIcon, XMarkIcon } from '@heroicons/vue/24/outline';
+import { Mail, RefreshCw, UserMinus, X } from '@lucide/vue';
 import type { components } from '../api/schema';
 import { api, getAllResults, parseErrors, unwrap } from '../utils/api';
 import { showToast } from '../composables/useToast';
@@ -152,7 +152,7 @@ onMounted(loadData);
                 title="Change Role"
                 @click="changeRole(member)"
               >
-                <ArrowPathIcon class="h-4 w-4" />
+                <RefreshCw class="h-4 w-4" aria-hidden="true" />
                 Change Role
               </button>
               <button
@@ -161,7 +161,7 @@ onMounted(loadData);
                 title="Remove"
                 @click="removeMember(member)"
               >
-                <UserMinusIcon class="h-4 w-4" />
+                <UserMinus class="h-4 w-4" aria-hidden="true" />
               </button>
             </td>
           </tr>
@@ -180,7 +180,7 @@ onMounted(loadData);
         class="cursor-pointer inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         @click="openInviteByEmailModal"
       >
-        <EnvelopeIcon class="h-4 w-4" />
+        <Mail class="h-4 w-4" aria-hidden="true" />
         Invite by Email
       </button>
     </div>
@@ -224,7 +224,7 @@ onMounted(loadData);
                 class="cursor-pointer inline-flex items-center gap-1 rounded p-1.5 text-sm text-gray-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
                 @click="cancelInvite(invite)"
               >
-                <XMarkIcon class="h-4 w-4" />
+                <X class="h-4 w-4" aria-hidden="true" />
                 Cancel
               </button>
             </td>
