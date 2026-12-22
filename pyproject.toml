@@ -31,7 +31,6 @@ dev = [
     "django-debug-toolbar",
     "django-stubs",
     "djlint",
-    "mkdocs-linkcheck",
     "zensical",
     "pyotp",
     "pytest~=9.0",
