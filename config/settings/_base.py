@@ -513,7 +513,7 @@ LOGGING = {
     "formatters": {
         "default": {
             "format": log_format(),
-            "class": "pythonjsonlogger.jsonlogger.JsonFormatter",
+            "class": "pythonjsonlogger.json.JsonFormatter",
         },
     },
     "handlers": {

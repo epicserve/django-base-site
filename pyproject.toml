@@ -16,12 +16,10 @@ dependencies = [
     "django-ses~=4.3",
     "django-storages~=1.8",
     "epicenv[django]~=1.6",
-    "fido2~=2.2",
     "gunicorn>=26,<28",
-    "hiredis~=3.0",  # needed for Django's native cache and sessions
-    "psycopg2-binary~=2.9",
+    "psycopg[binary]~=3.2",
     "python-json-logger~=4.1",
-    "redis>=7.1,<9.0",  # needed for celery
+    "redis[hiredis]>=7.1,<9.0",  # needed for Django's cache/sessions and Celery; hiredis speeds up RESP parsing
     "sentry-sdk>=2.75,<4.0",  # reports errors when SENTRY_DSN is set
     "stripe>=14,<18",
     "whitenoise~=6.7",
@@ -32,7 +30,6 @@ dev = [
     "debugpy",
     "django-debug-toolbar",
     "django-stubs",
-    # importlib-metadata is a dependency of djlint there is a PR to upgrade it in this issue (https://github.com/Riverside-Healthcare/djLint/pull/504) from 5.2.0 to 6.0.0
     "djlint",
     "mkdocs-linkcheck",
     "zensical",
@@ -81,9 +78,6 @@ include = [
     "apps/organizations/migrations/0001_initial.py",
 ]
 rules = { deprecated = "ignore" }
-
-[tool.django-stubs]
-django_settings_module = "config.settings.test_runner"
 
 [tool.pytest.ini_options]
 addopts = "--nomigrations --ds config.settings.test_runner --cov-config=config/coverage.ini --ignore=e2e"
