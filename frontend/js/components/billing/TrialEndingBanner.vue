@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue';
 import { RouterLink } from 'vue-router';
-import { X } from 'lucide-vue-next';
+import { X } from '@lucide/vue';
 import { useAppStore } from '@/stores/app';
 
 const appStore = useAppStore();

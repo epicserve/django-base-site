@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { X } from 'lucide-vue-next';
+import { X } from '@lucide/vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import { useAppStore } from '@/stores/app';
 import { api, unwrap } from '@/utils/api';

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
-import { Check, ChevronDown, Plus, X } from 'lucide-vue-next';
+import { Check, ChevronDown, Plus, X } from '@lucide/vue';
 import {
   ComboboxRoot,
   ComboboxAnchor,

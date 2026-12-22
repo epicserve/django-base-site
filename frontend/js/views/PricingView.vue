@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { ChevronLeft } from 'lucide-vue-next';
+import { ChevronLeft } from '@lucide/vue';
 import BillingCycleToggle from '@/components/billing/BillingCycleToggle.vue';
 import PlanCard from '@/components/billing/PlanCard.vue';
 import { useBilling, type BillingCycle } from '@/composables/useBilling';

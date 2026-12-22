@@ -29,7 +29,7 @@ import {
   Users,
   Wrench,
   X,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 
 const appStore = useAppStore();
 // The org menu's Settings link opens the first settings tab the user's role lets them open.

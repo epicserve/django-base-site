@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { Mail, RefreshCw, UserMinus, X } from 'lucide-vue-next';
+import { Mail, RefreshCw, UserMinus, X } from '@lucide/vue';
 import type { components } from '../api/schema';
 import { api, getAllResults, parseErrors, unwrap } from '../utils/api';
 import { showToast } from '../composables/useToast';

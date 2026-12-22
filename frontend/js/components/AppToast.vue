@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-import { CircleCheck, CircleX, Info, X } from 'lucide-vue-next';
+import { CircleCheck, CircleX, Info, X } from '@lucide/vue';
 import { ToastAction, ToastClose, ToastProvider, ToastRoot, ToastTitle, ToastViewport } from 'reka-ui';
 import {
   setToastRef,

@@ -6,7 +6,7 @@ let towerHasDropped = false;
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { CodeXml, ExternalLink } from 'lucide-vue-next';
+import { CodeXml, ExternalLink } from '@lucide/vue';
 import { useAppStore } from '@/stores/app';
 
 const appStore = useAppStore();

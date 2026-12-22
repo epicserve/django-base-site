@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { Upload } from 'lucide-vue-next';
+import { Upload } from '@lucide/vue';
 import { Cropper } from 'vue-advanced-cropper';
 import 'vue-advanced-cropper/dist/style.css';
 import AppModal from './AppModal.vue';

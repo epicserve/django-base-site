@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { User } from 'lucide-vue-next';
+import { User } from '@lucide/vue';
 
 const props = withDefaults(
   defineProps<{ src?: string; name?: string; size?: 'sm' | 'md' | 'rail'; fallback?: 'initials' | 'icon' }>(),

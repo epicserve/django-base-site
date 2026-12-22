@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { Monitor, Moon, Sun, SwatchBook } from 'lucide-vue-next';
+import { Monitor, Moon, Sun, SwatchBook } from '@lucide/vue';
 
 const currentTheme = ref('auto');
 

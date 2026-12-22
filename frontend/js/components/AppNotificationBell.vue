@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
-import { Bell, BellRing, Check, Info, Trash2, X } from 'lucide-vue-next';
+import { Bell, BellRing, Check, Info, Trash2, X } from '@lucide/vue';
 import {
   useNotifications,
   type BulkAction,

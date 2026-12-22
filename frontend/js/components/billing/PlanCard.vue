@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { Check } from 'lucide-vue-next';
+import { Check } from '@lucide/vue';
 import { useBilling, type BillingCycle, type Feature, type Plan } from '@/composables/useBilling';
 import { showToast } from '@/composables/useToast';
 import { useAppStore } from '@/stores/app';

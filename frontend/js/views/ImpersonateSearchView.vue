@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import type { components } from '@/api/schema';
 import { api, parseErrors, unwrap } from '@/utils/api';
 import { startImpersonating } from '@/utils/hijack';
