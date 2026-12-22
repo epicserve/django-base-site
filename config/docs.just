@@ -20,10 +20,7 @@
     just _start_msg "Validate internal docs links (Zensical strict build)"
     uv run zensical build -f zensical.toml --strict
     just _start_msg "Check external documentation links"
-    # Zensical's strict build above owns internal links (it validates with the renderer's
-    # own resolution rules), so the first --exclude skips every non-http link —
-    # mkdocs-linkcheck resolves local links directory-URL style and false-positives
-    # source-relative .md links that Zensical renders correctly.
-    # Second --exclude: GitHub throttles the checker's rapid requests, randomly failing
-    # valid links to our own repo. Third-party URLs are still checked.
-    {{ python_cmd_prefix }} mkdocs-linkcheck ./docs --exclude '^(?!https?://)' --exclude 'github\.com/epicserve/django-base-site/blob/'
+    # Zensical's strict build above owns internal links; scripts/check_docs_links.py checks
+    # external HTTP(S) links. Exclude links to our own repo because GitHub throttles rapid
+    # requests, randomly failing valid links. Third-party URLs are still checked.
+    uv run python scripts/check_docs_links.py ./docs --exclude 'github\.com/epicserve/django-base-site/blob/'

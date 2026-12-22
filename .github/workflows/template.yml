@@ -99,6 +99,8 @@ jobs:
         run: |
           test ! -e zensical.toml || { echo "ERROR: zensical.toml was left behind without docs/"; exit 1; }
           test ! -e config/docs.just || { echo "ERROR: config/docs.just was left behind without docs/"; exit 1; }
+          test ! -e scripts/check_docs_links.py || { echo "ERROR: scripts/check_docs_links.py was left behind without docs/"; exit 1; }
+          test ! -e apps/base/tests/test_check_docs_links.py || { echo "ERROR: apps/base/tests/test_check_docs_links.py was left behind without docs/"; exit 1; }
           recipes=" $(just --summary) "
           for recipe in docs docs-build docs-lint lint_docs; do
             if [[ "${recipes}" == *" ${recipe} "* ]]; then
@@ -106,9 +108,9 @@ jobs:
               exit 1
             fi
           done
-          # Its dev dependencies go too, and uv.lock must still match pyproject.toml.
-          if grep -nE '"(zensical|mkdocs-linkcheck)' pyproject.toml uv.lock; then
-            echo "ERROR: the docs site's dev dependencies were left in pyproject.toml or uv.lock"
+          # Its dev dependency goes too, and uv.lock must still match pyproject.toml.
+          if grep -nE '"zensical' pyproject.toml uv.lock; then
+            echo "ERROR: the docs site's dev dependency was left in pyproject.toml or uv.lock"
             exit 1
           fi
           uv lock --check
@@ -141,7 +143,7 @@ jobs:
         # help text pointed at README.md and docs/*.md. Matches only bare paths:
         # URLs such as https://bun.sh/docs/ are preceded by a slash and skipped.
         run: |
-          if grep -rnIE '(^|[^[:alnum:]/._-])(docs/|README\.md|CHANGELOG\.md|LICENSE\.md|\.readthedocs\.yaml|zensical|mkdocs|start_new_project|clean_extra_files|template\.yml|template-only)' \
+          if grep -rnIE '(^|[^[:alnum:]/._-])(docs/|README\.md|CHANGELOG\.md|LICENSE\.md|\.readthedocs\.yaml|zensical|mkdocs|check_docs_links|start_new_project|clean_extra_files|template\.yml|template-only)' \
               --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.venv .; then
             echo "ERROR: the lines above refer to template-only files that new projects don't have"
             exit 1
