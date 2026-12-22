@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Upload } from '@lucide/vue';
-import { Cropper } from 'vue-advanced-cropper';
-import 'vue-advanced-cropper/dist/style.css';
 import AppModal from './AppModal.vue';
+import ImageCropper from './ImageCropper.vue';
 import UserAvatar from './UserAvatar.vue';
 import { useAppStore } from '@/stores/app';
 import { api, formDataBody, parseErrors, unwrap } from '@/utils/api';
@@ -19,28 +18,40 @@ const avatarUrl = ref(props.currentAvatarUrl);
 const showModal = ref(false);
 const imageFile = ref<File | null>(null);
 const imageSrc = ref<string | null>(null);
-const cropperRef = ref<InstanceType<typeof Cropper> | null>(null);
+const cropperRef = ref<InstanceType<typeof ImageCropper> | null>(null);
+const cropReady = ref(false);
 const loading = ref(false);
 const error = ref('');
 let activeReader: FileReader | null = null;
 
+watch(
+  () => props.currentAvatarUrl,
+  (url) => {
+    avatarUrl.value = url;
+  },
+);
+
 const hasAvatar = computed(() => Boolean(avatarUrl.value));
 
 function onFileSelect(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0];
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
   if (!file) return;
 
   const allowed = ['image/jpeg', 'image/png', 'image/webp'];
   if (!allowed.includes(file.type)) {
     error.value = 'Please select a JPEG, PNG, or WebP image.';
+    input.value = '';
     return;
   }
   if (file.size > 10 * 1024 * 1024) {
     error.value = 'Image must be under 10 MB.';
+    input.value = '';
     return;
   }
 
   error.value = '';
+  cropReady.value = false;
   imageFile.value = file;
   // Cancel an earlier read in case the user picked a file in rapid succession;
   // otherwise the older onload could fire after the newer one and clobber
@@ -58,37 +69,46 @@ function onFileSelect(event: Event) {
   reader.readAsDataURL(file);
 }
 
+function onCropperReady() {
+  cropReady.value = true;
+}
+
+function onCropperError() {
+  cropReady.value = false;
+  error.value = 'Could not load the selected image.';
+}
+
 function openModal() {
   imageSrc.value = null;
   imageFile.value = null;
+  cropReady.value = false;
   error.value = '';
   showModal.value = true;
 }
 
 function closeModal() {
+  if (activeReader) {
+    activeReader.abort();
+    activeReader = null;
+  }
   showModal.value = false;
   imageSrc.value = null;
   imageFile.value = null;
+  cropReady.value = false;
   error.value = '';
 }
 
 async function save() {
-  if (!imageFile.value || !cropperRef.value) return;
+  const result = cropperRef.value?.getResult();
+  if (!imageFile.value || !result) return;
 
   loading.value = true;
   error.value = '';
 
   try {
-    const { coordinates } = cropperRef.value.getResult();
-    const cropData = {
-      left: Math.round(coordinates.left),
-      top: Math.round(coordinates.top),
-      width: Math.round(coordinates.width),
-      height: Math.round(coordinates.height),
-    };
     const data = await unwrap(
       api.POST('/api/avatar/', {
-        body: { image: imageFile.value, crop_data: JSON.stringify(cropData) },
+        body: { image: imageFile.value, crop_data: JSON.stringify(result.coordinates) },
         bodySerializer: formDataBody,
       }),
     );
@@ -161,7 +181,13 @@ async function removeAvatar() {
     </div>
 
     <div v-else>
-      <Cropper ref="cropperRef" :src="imageSrc" :stencil-props="{ aspectRatio: 1 }" class="h-80" />
+      <ImageCropper
+        ref="cropperRef"
+        :src="imageSrc"
+        data-testid="avatar-cropper"
+        @ready="onCropperReady"
+        @error="onCropperError"
+      />
     </div>
 
     <p v-if="error" class="mt-2 text-sm text-red-600">
@@ -179,7 +205,7 @@ async function removeAvatar() {
       <button
         type="button"
         class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-        :disabled="loading"
+        :disabled="loading || !cropReady"
         @click="save"
       >
         {{ loading ? 'Saving...' : 'Save' }}
