@@ -65,7 +65,7 @@ When the two new passwords differ, "New Password (Again)" shows "The passwords d
 ## Source and Tests
 
 - Views in `frontend/js/accounts/views/`: `AccountGeneralView.vue`, `AccountEmailView.vue`, `AccountPasswordChangeView.vue`. The tabs: `frontend/js/layouts/AccountLayout.vue`.
-- `e2e/test_avatar.py::TestAvatar::test_upload_and_remove`, `e2e/test_avatar.py::TestAvatar::test_choose_an_image_with_the_keyboard`
+- `e2e/test_avatar.py::TestAvatar::test_upload_and_remove`, `e2e/test_avatar.py::TestAvatar::test_zoom_and_pan_saves_cropped_coordinates`, `e2e/test_avatar.py::TestAvatar::test_choose_an_image_with_the_keyboard`
 - `e2e/test_account_settings.py::TestAccountSettingsOnAPhone::test_the_page_does_not_scroll_sideways`: the tabs fit a 375px window.
 - `e2e/test_account_settings.py::TestRemoveEmailAddress::test_remove_asks_in_a_modal`
 - `e2e/test_form_labels.py`, `e2e/test_form_errors.py`: the general and add-email forms.

@@ -7,9 +7,9 @@ from PIL import Image
 from playwright.sync_api import Page, expect
 
 
-def _png() -> bytes:
+def _png(size: tuple[int, int] = (64, 64), color: str = "teal") -> bytes:
     buffer = io.BytesIO()
-    Image.new("RGB", (64, 64), "teal").save(buffer, "PNG")
+    Image.new("RGB", size, color).save(buffer, "PNG")
     return buffer.getvalue()
 
 
@@ -30,13 +30,14 @@ class TestAvatar:
         page.locator('input[type="file"]').set_input_files(
             {"name": "michael.png", "mimeType": "image/png", "buffer": _png()}
         )
-        expect(page.locator(".vue-advanced-cropper")).to_be_visible()
+        expect(page.get_by_test_id("avatar-cropper")).to_be_visible()
         page.get_by_role("button", name="Save", exact=True).click()
 
         expect(page.get_by_alt_text("Profile photo")).to_be_visible()
         expect(header_photo).to_be_visible()
         user.refresh_from_db()
         assert user.avatar_thumbnail
+        assert user.avatar_crop_data == {"left": 0, "top": 0, "width": 64, "height": 64}
 
         page.get_by_role("button", name="Remove").click()
 
@@ -44,6 +45,45 @@ class TestAvatar:
         expect(header_photo).to_have_count(0)
         user.refresh_from_db()
         assert not user.avatar_thumbnail
+
+    def test_zoom_and_pan_saves_cropped_coordinates(self, page: Page, sign_in, user):
+        page.route("**/avatars/thumbnails/**", lambda route: route.fulfill(body=_png(), content_type="image/png"))
+        sign_in(user, "/accounts/general/")
+
+        page.get_by_role("button", name="Change Photo").click()
+        page.locator('input[type="file"]').set_input_files(
+            {"name": "landscape.png", "mimeType": "image/png", "buffer": _png((400, 200))}
+        )
+        cropper = page.get_by_test_id("avatar-cropper")
+        expect(cropper).to_be_visible()
+
+        # Zoom in via the zoom slider to 2x (crop side becomes 100px on a 400x200 image).
+        zoom_slider = cropper.get_by_role("slider", name="Zoom", exact=True)
+        zoom_slider.fill("2")
+
+        # Drag left across the canvas to shift the crop window toward the right side of the image.
+        canvas = cropper.locator("canvas")
+        box = canvas.bounding_box()
+        assert box is not None
+        start_x = box["x"] + box["width"] / 2
+        start_y = box["y"] + box["height"] / 2
+        page.mouse.move(start_x, start_y)
+        page.mouse.down()
+        page.mouse.move(start_x - 80, start_y - 40, steps=4)
+        page.mouse.up()
+
+        page.get_by_role("button", name="Save", exact=True).click()
+        expect(page.get_by_alt_text("Profile photo")).to_be_visible()
+
+        user.refresh_from_db()
+        crop = user.avatar_crop_data
+        assert crop is not None
+        assert crop["width"] == 100
+        assert crop["height"] == 100
+        assert crop["left"] > 150
+        assert crop["top"] > 50
+        assert crop["left"] + crop["width"] <= 400
+        assert crop["top"] + crop["height"] <= 200
 
     @pytest.mark.parametrize("key", ["Enter", "Space"])
     def test_choose_an_image_with_the_keyboard(self, page: Page, sign_in, user, key):
@@ -68,4 +108,4 @@ class TestAvatar:
         with page.expect_file_chooser() as file_chooser:
             page.keyboard.press(key)
         file_chooser.value.set_files({"name": "michael.png", "mimeType": "image/png", "buffer": _png()})
-        expect(page.locator(".vue-advanced-cropper")).to_be_visible()
+        expect(page.get_by_test_id("avatar-cropper")).to_be_visible()

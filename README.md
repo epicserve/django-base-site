@@ -97,7 +97,7 @@ These first-party apps under `apps/` are the foundation for any B2B SaaS built o
 * [Tailwind CSS v4](https://tailwindcss.com/) - Utility-first styling with the @tailwindcss/vite plugin and a custom `dark` variant driven by `data-theme`.
 * [Vite 8](https://vitejs.dev/) - Frontend build tool. Hashed-asset cache + manifest support so WhiteNoise can serve them with immutable headers.
 * [bun](https://bun.sh/) - Fast JS toolchain (replaces npm). The `frontend` Docker service is built from `oven/bun:1`.
-* [@lucide/vue](https://lucide.dev/), [vue-advanced-cropper](https://norserium.github.io/vue-advanced-cropper/), [reka-ui](https://reka-ui.com/) - UI primitives.
+* [@lucide/vue](https://lucide.dev/), [reka-ui](https://reka-ui.com/) - UI primitives.
 * Account settings (General, Email, Password change, Security with TOTP / recovery codes / passkeys, Notifications), org settings (General, Members + Invites, Teams, Billing), notification bell with polling and a `/notifications/` archive page, public `/pricing/` page, Test Notifications and Impersonate views (superuser only).
 
 ### 💳 Billing (opt-in)

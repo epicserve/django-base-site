@@ -28,7 +28,6 @@
     "openapi-fetch": "^0.17.0",
     "reka-ui": "^2.12.0",
     "vue": "^3.5.47",
-    "vue-advanced-cropper": "^2.8.9",
     "vue-router": "^5.7.1"
   },
   "repository": {

@@ -90,9 +90,9 @@ class TestNoPageBreaksThePolicy:
         page.locator('input[type="file"]').set_input_files(
             {"name": "michael.png", "mimeType": "image/png", "buffer": PNG}
         )
-        expect(page.locator(".vue-advanced-cropper img").first).to_have_attribute(
-            "src", re.compile(r"^data:image/png;")
-        )
+        cropper = page.get_by_test_id("avatar-cropper")
+        expect(cropper.locator("img").first).to_have_attribute("src", re.compile(r"^data:image/png;"))
+        cropper.get_by_role("button", name="Zoom in").click()
 
         assert violations == []
 
