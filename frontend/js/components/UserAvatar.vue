@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { UserIcon } from '@heroicons/vue/24/solid';
+import { User } from 'lucide-vue-next';
 
 const props = withDefaults(
   defineProps<{ src?: string; name?: string; size?: 'sm' | 'md' | 'rail'; fallback?: 'initials' | 'icon' }>(),
@@ -62,7 +62,7 @@ const initialsBg = computed(() => {
     :class="sizes[size]"
     :aria-label="name"
   >
-    <UserIcon :class="iconSizes[size]" />
+    <User :class="iconSizes[size]" aria-hidden="true" />
   </span>
   <span
     v-else

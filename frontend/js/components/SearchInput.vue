@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { XMarkIcon } from '@heroicons/vue/24/outline';
+import { X } from 'lucide-vue-next';
 
 withDefaults(defineProps<{ modelValue?: string; placeholder?: string }>(), {
   modelValue: '',
@@ -33,7 +33,7 @@ function clear() {
       class="absolute inset-y-0 right-0 flex items-center pr-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
       @click="clear"
     >
-      <XMarkIcon class="h-4 w-4" />
+      <X class="h-4 w-4" aria-hidden="true" />
     </button>
   </div>
 </template>

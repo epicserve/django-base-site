@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue';
 import { RouterLink } from 'vue-router';
-import { XMarkIcon } from '@heroicons/vue/20/solid';
+import { X } from 'lucide-vue-next';
 import { useAppStore } from '@/stores/app';
 
 const appStore = useAppStore();
@@ -63,7 +63,7 @@ function dismiss() {
       aria-label="Dismiss"
       @click="dismiss"
     >
-      <XMarkIcon class="h-4 w-4" />
+      <X class="h-4 w-4" aria-hidden="true" />
     </button>
   </div>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { CheckIcon } from '@heroicons/vue/20/solid';
+import { Check } from 'lucide-vue-next';
 import { useBilling, type BillingCycle, type Feature, type Plan } from '@/composables/useBilling';
 import { showToast } from '@/composables/useToast';
 import { useAppStore } from '@/stores/app';
@@ -206,9 +206,10 @@ function showCheck(row: FeatureRow) {
 
     <ul class="flex-1 space-y-2 text-sm text-gray-700 dark:text-gray-300">
       <li v-for="row in featureRows" :key="row.key" class="flex items-start gap-2">
-        <CheckIcon
+        <Check
           class="mt-0.5 h-4 w-4 shrink-0"
           :class="showCheck(row) ? 'text-green-600 dark:text-green-400' : 'text-gray-300 dark:text-gray-600'"
+          aria-hidden="true"
         />
         <span :class="showCheck(row) ? '' : 'text-gray-400 line-through dark:text-gray-500'">
           {{ describeFeature(row) }}

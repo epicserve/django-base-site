@@ -1,14 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
-import {
-  TrashIcon,
-  CheckIcon,
-  XMarkIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  InformationCircleIcon,
-} from '@heroicons/vue/24/outline';
+import { Check, ChevronLeft, ChevronRight, Info, Trash2, X } from 'lucide-vue-next';
 import { api, unwrap } from '@/utils/api';
 import {
   useNotifications,
@@ -270,7 +263,7 @@ onMounted(load);
             aria-label="Cancel Selection"
             @click="exitSelectMode"
           >
-            <XMarkIcon class="h-4 w-4" />
+            <X class="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -280,7 +273,7 @@ onMounted(load);
         Loading&hellip;
       </div>
       <div v-else-if="items.length === 0" class="px-4 py-12 text-center text-sm text-gray-500 dark:text-gray-400">
-        <CheckIcon class="mx-auto mb-2 h-6 w-6 text-gray-400 dark:text-gray-500" />
+        <Check class="mx-auto mb-2 h-6 w-6 text-gray-400 dark:text-gray-500" aria-hidden="true" />
         <template v-if="filterTab === 'unread'"> You're all caught up. </template>
         <template v-else> No notifications yet. </template>
       </div>
@@ -311,7 +304,7 @@ onMounted(load);
               class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300"
               aria-hidden="true"
             >
-              <InformationCircleIcon class="h-4 w-4" />
+              <Info class="h-4 w-4" aria-hidden="true" />
             </span>
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
@@ -339,7 +332,7 @@ onMounted(load);
               aria-label="Delete Notification"
               @click.stop="handleDelete(n.id)"
             >
-              <TrashIcon class="h-4 w-4" />
+              <Trash2 class="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </li>
@@ -359,7 +352,7 @@ onMounted(load);
             aria-label="Previous Page"
             @click="gotoPage(page - 1)"
           >
-            <ChevronLeftIcon class="h-4 w-4" />
+            <ChevronLeft class="h-4 w-4" aria-hidden="true" />
           </button>
           <span class="px-1">Page {{ page }} of {{ numPages }}</span>
           <button
@@ -369,7 +362,7 @@ onMounted(load);
             aria-label="Next Page"
             @click="gotoPage(page + 1)"
           >
-            <ChevronRightIcon class="h-4 w-4" />
+            <ChevronRight class="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>

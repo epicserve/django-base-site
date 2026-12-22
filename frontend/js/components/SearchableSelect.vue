@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
+import { Check, ChevronDown, Plus, X } from 'lucide-vue-next';
 import {
   ComboboxRoot,
   ComboboxAnchor,
@@ -212,25 +213,10 @@ onMounted(() => {
         class="mr-1 cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
         @click.stop="onClear"
       >
-        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-          <path
-            d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
-          />
-        </svg>
+        <X class="h-4 w-4" aria-hidden="true" />
       </button>
       <ComboboxTrigger class="cursor-pointer text-gray-400">
-        <svg
-          class="h-4 w-4"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <ChevronDown class="h-4 w-4" aria-hidden="true" />
       </ComboboxTrigger>
     </ComboboxAnchor>
 
@@ -252,13 +238,7 @@ onMounted(() => {
           class="relative flex cursor-pointer items-center rounded px-2 py-1.5 pl-7 text-sm text-gray-700 select-none data-[disabled]:pointer-events-none data-[highlighted]:bg-blue-600 data-[disabled]:text-gray-400 data-[highlighted]:text-white dark:text-gray-300 dark:data-[highlighted]:text-white"
         >
           <ComboboxItemIndicator class="absolute left-0 inline-flex w-7 items-center justify-center">
-            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-              <path
-                fill-rule="evenodd"
-                d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-                clip-rule="evenodd"
-              />
-            </svg>
+            <Check class="h-4 w-4" aria-hidden="true" />
           </ComboboxItemIndicator>
           <span>{{ option.label }}</span>
         </ComboboxItem>
@@ -267,11 +247,7 @@ onMounted(() => {
           :value="creatableOption.value"
           class="relative flex cursor-pointer items-center rounded px-2 py-1.5 text-sm text-blue-600 select-none data-[highlighted]:bg-blue-600 data-[highlighted]:text-white dark:text-blue-400 dark:data-[highlighted]:text-white"
         >
-          <svg class="mr-1.5 h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path
-              d="M10 5a.75.75 0 01.75.75v3.5h3.5a.75.75 0 010 1.5h-3.5v3.5a.75.75 0 01-1.5 0v-3.5h-3.5a.75.75 0 010-1.5h3.5v-3.5A.75.75 0 0110 5z"
-            />
-          </svg>
+          <Plus class="mr-1.5 h-4 w-4" aria-hidden="true" />
           <span>Create &ldquo;{{ creatableOption.label }}&rdquo;</span>
         </ComboboxItem>
         <div v-if="isLoadingMore" class="py-2 text-center text-xs text-gray-400 dark:text-gray-500">Loading…</div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import { PlusIcon, PencilIcon, TrashIcon } from '@heroicons/vue/24/outline';
+import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import type { components } from '../api/schema';
 import { api, getAllResults, parseErrors, unwrap } from '../utils/api';
 import { showToast } from '../composables/useToast';
@@ -124,7 +124,7 @@ onMounted(() => {
         class="cursor-pointer inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         @click="openModal()"
       >
-        <PlusIcon class="h-4 w-4" />
+        <Plus class="h-4 w-4" aria-hidden="true" />
         Add Team
       </button>
     </div>
@@ -190,14 +190,14 @@ onMounted(() => {
                   title="Edit"
                   @click="openModal(team)"
                 >
-                  <PencilIcon class="h-4 w-4" />
+                  <Pencil class="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   class="cursor-pointer inline-flex items-center rounded p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
                   title="Delete"
                   @click="deleteTeam(team)"
                 >
-                  <TrashIcon class="h-4 w-4" />
+                  <Trash2 class="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </td>

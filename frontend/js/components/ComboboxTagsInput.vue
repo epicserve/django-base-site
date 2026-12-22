@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import { Check, Plus, X } from 'lucide-vue-next';
 import {
   ComboboxRoot,
   ComboboxAnchor,
@@ -153,11 +154,7 @@ watch(
             <TagsInputItemDelete
               class="cursor-pointer text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200"
             >
-              <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
-                />
-              </svg>
+              <X class="h-3 w-3" aria-hidden="true" />
             </TagsInputItemDelete>
           </TagsInputItem>
 
@@ -190,13 +187,7 @@ watch(
           >
             {{ option.label }}
             <ComboboxItemIndicator>
-              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  fill-rule="evenodd"
-                  d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-                  clip-rule="evenodd"
-                />
-              </svg>
+              <Check class="h-4 w-4" aria-hidden="true" />
             </ComboboxItemIndicator>
           </ComboboxItem>
           <ComboboxItem
@@ -204,11 +195,7 @@ watch(
             :value="creatableOption.value"
             class="flex cursor-pointer items-center px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-600 hover:text-white data-[highlighted]:bg-blue-600 data-[highlighted]:text-white dark:text-blue-400 dark:hover:text-white"
           >
-            <svg class="mr-1.5 h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-              <path
-                d="M10 5a.75.75 0 01.75.75v3.5h3.5a.75.75 0 010 1.5h-3.5v3.5a.75.75 0 01-1.5 0v-3.5h-3.5a.75.75 0 010-1.5h3.5v-3.5A.75.75 0 0110 5z"
-              />
-            </svg>
+            <Plus class="mr-1.5 h-4 w-4" aria-hidden="true" />
             Create &ldquo;{{ creatableOption.label }}&rdquo;
           </ComboboxItem>
         </ComboboxContent>

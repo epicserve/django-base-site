@@ -6,7 +6,7 @@ let towerHasDropped = false;
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { ArrowTopRightOnSquareIcon, CodeBracketIcon } from '@heroicons/vue/20/solid';
+import { CodeXml, ExternalLink } from 'lucide-vue-next';
 import { useAppStore } from '@/stores/app';
 
 const appStore = useAppStore();
@@ -268,7 +268,7 @@ const activeKey = ref<string | null>(null);
             class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Read the Docs
-            <ArrowTopRightOnSquareIcon class="h-4 w-4 opacity-80" aria-hidden="true" />
+            <ExternalLink class="h-4 w-4 opacity-80" aria-hidden="true" />
           </a>
           <a
             v-if="appStore.user?.is_staff"
@@ -280,7 +280,7 @@ const activeKey = ref<string | null>(null);
         </div>
 
         <p class="mt-8 flex items-start gap-2 text-sm text-gray-500 dark:text-gray-400">
-          <CodeBracketIcon class="mt-0.5 h-4 w-4 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
+          <CodeXml class="mt-0.5 h-4 w-4 shrink-0 text-gray-400 dark:text-gray-500" aria-hidden="true" />
           <span>
             Replace this page in
             <code

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { CheckIcon } from '@heroicons/vue/20/solid';
+import { Check } from 'lucide-vue-next';
 import type { components } from '@/api/allauth';
 import AccountLayout from '@/layouts/AccountLayout.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
@@ -166,7 +166,7 @@ async function addEmail() {
           </div>
           <div class="mt-1 flex items-center gap-1 text-xs">
             <template v-if="addr.verified">
-              <CheckIcon class="h-3.5 w-3.5 text-green-600 dark:text-green-400" aria-hidden="true" />
+              <Check class="h-3.5 w-3.5 text-green-600 dark:text-green-400" aria-hidden="true" />
               <span class="text-gray-500 dark:text-gray-400">Verified</span>
             </template>
             <span
