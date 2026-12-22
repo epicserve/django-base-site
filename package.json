@@ -10,11 +10,14 @@
     "test": "NODE_ENV=test vitest run --config frontend/config/vite.config.mjs"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "openapi-typescript": "7.13.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "6.0.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
@@ -22,11 +25,8 @@
   },
   "dependencies": {
     "@heroicons/vue": "^2.2.0",
-    "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-vue": "^6.1.1",
     "openapi-fetch": "^0.17.0",
     "reka-ui": "^2.12.0",
-    "tailwindcss": "^4.3.5",
     "vue": "^3.5.47",
     "vue-advanced-cropper": "^2.8.9",
     "vue-router": "^5.7.1"
